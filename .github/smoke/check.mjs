@@ -65,6 +65,16 @@ for (let i = 0; i < 45; i++) {
   await sleep(2000);
 }
 
+// La capture attend la page de connexion (rendue), pas seulement le fond du thème.
+for (let i = 0; i < 30; i++) {
+  const r = await c.call("Runtime.evaluate", {
+    expression: `!!document.querySelector('form, [class*="authBox"], input[name="email"]')`,
+    returnByValue: true,
+  });
+  if (r.result?.result?.value) break;
+  await sleep(2000);
+}
+await sleep(1500);
 const png = await c.call("Page.captureScreenshot", { format: "png" });
 if (png.result?.data) writeFileSync(shot, Buffer.from(png.result.data, "base64"));
 c.close();

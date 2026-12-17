@@ -27,9 +27,37 @@ icon="$HOME/.local/share/icons/hicolor/256x256/apps/dionysos-glass.png"
 # macOS
 app="$HOME/Applications/Dionysos Glass.app"
 
+apparmor_file="/etc/apparmor.d/dionysos-glass"
+
+# Ubuntu 23.10+ : AppArmor interdit les espaces de noms utilisateur aux programmes sans profil, et le
+# bac à sable de Chromium ne démarre pas. Ce profil les autorise pour Dionysos Glass seulement (comme
+# Chrome ou VS Code). Sans lui, l'appli tourne quand même, mais sans bac à sable.
+apparmor_profile() {
+  [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ] || return 0
+  command -v apparmor_parser >/dev/null || return 0
+  echo "→ AppArmor bloque le bac à sable de Chromium ici : pose du profil dionysos-glass (sudo)"
+  local profile='abi <abi/4.0>,
+include <tunables/global>
+
+# Dionysos Glass : espaces de noms utilisateur pour le bac à sable de Chromium (CEF).
+profile dionysos-glass @{HOME}/.local/opt/dionysos-glass/dionysos-glass flags=(unconfined) {
+  userns,
+  include if exists <local/dionysos-glass>
+}'
+  if printf '%s\n' "$profile" | sudo tee "$apparmor_file" >/dev/null && sudo apparmor_parser -r "$apparmor_file"; then
+    echo "✓ Profil AppArmor posé : bac à sable Chromium actif"
+  else
+    echo "• Profil non posé : Dionysos Glass tournera sans bac à sable Chromium" >&2
+  fi
+}
+
 uninstall() {
   if [ "$os" = linux ]; then
     rm -rf "$opt" "$bin" "$desktop" "$icon"
+    if [ -f "$apparmor_file" ]; then
+      sudo apparmor_parser -R "$apparmor_file" 2>/dev/null || true
+      sudo rm -f "$apparmor_file" || true
+    fi
   else
     rm -rf "$app"
   fi
@@ -95,6 +123,7 @@ download() {
     write_desktop
     install -m644 "$opt/dionysos-glass.png" "$icon"
     command -v update-desktop-database >/dev/null && update-desktop-database -q "$(dirname "$desktop")" || true
+    apparmor_profile
     echo "✓ Installé : commande dionysos-glass, lanceur « Dionysos Glass »"
   else
     local mnt
@@ -125,6 +154,7 @@ from_source() {
   rm -rf "$opt" && mv "$opt.new" "$opt"
   write_desktop
   install -m644 "$opt/dionysos-glass.png" "$icon"
+  apparmor_profile
   echo "✓ Installé depuis les sources : commande dionysos-glass, lanceur « Dionysos Glass »"
 }
 

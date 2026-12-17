@@ -106,7 +106,34 @@ fn should_disable_plugins() -> bool {
 /// Dionysos Glass : bac à sable de Chromium coupé seulement sur demande explicite.
 #[cfg(target_os = "linux")]
 fn no_sandbox_requested() -> bool {
-  std::env::var("DIONYSOS_NO_SANDBOX").is_ok_and(|v| v == "1")
+  std::env::var("DIONYSOS_NO_SANDBOX").is_ok_and(|v| v == "1") || userns_blocked_by_apparmor()
+}
+
+/// Ubuntu 23.10 et plus : AppArmor interdit les espaces de noms utilisateur aux programmes sans
+/// profil, et le bac à sable de Chromium s'arrête net (« SUID sandbox helper … not configured »).
+/// `install.sh` pose un profil `dionysos-glass` qui les autorise ; sans lui, on démarre sans bac à
+/// sable plutôt que de planter, en le disant.
+#[cfg(target_os = "linux")]
+fn userns_blocked_by_apparmor() -> bool {
+  let restricted = std::fs::read_to_string("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
+    .is_ok_and(|v| v.trim() == "1");
+  if !restricted {
+    return false;
+  }
+  let label = std::fs::read_to_string("/proc/self/attr/apparmor/current")
+    .or_else(|_| std::fs::read_to_string("/proc/self/attr/current"))
+    .unwrap_or_default();
+  if label.contains("dionysos-glass") {
+    return false;
+  }
+  static WARNED: std::sync::Once = std::sync::Once::new();
+  WARNED.call_once(|| {
+    eprintln!(
+      "[dionysos-glass] AppArmor blocks Chromium's sandbox here and the dionysos-glass profile is not \
+       installed: running WITHOUT the sandbox. Run install.sh again to install the profile (sudo)."
+    )
+  });
+  true
 }
 
 fn main() {
