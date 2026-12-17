@@ -40,7 +40,7 @@ rm -rf "$opt" && mv "$opt.new" "$opt"
 mkdir -p "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$icon")" "$conf/themes"
 ln -sfn "$opt/dionysos-glass" "$bin"
 install -m644 src-tauri/icons/icon.png "$icon"
-install -m644 themes/dionysos-glass.css "$conf/themes/dionysos-glass.css"
+bash scripts/glass-wallpaper.sh
 
 cat > "$desktop" <<DESK
 [Desktop Entry]

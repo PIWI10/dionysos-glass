@@ -1,41 +1,41 @@
 /**
  * @name Dionysos Glass
- * @description Verre graphite neutre pour Discord : fond noir à halos fixes, panneaux translucides, bordures fines.
+ * @description Verre dépoli sur ton image de fond : colonnes floutées, fond net assombri, accent violet.
  * @author PIWI10
- * @version 1.0.0
+ * @version 2.0.0
  *
- * Aucun filtre ni flou plein écran (coûteux en continu) : le « verre » vient de couches
- * translucides posées sur un fond dégradé statique. Les menus et fenêtres restent presque opaques
- * pour rester lisibles au-dessus du contenu.
+ * Pas de backdrop-filter ni de filtre plein écran (coûteux en continu) : le « dépoli » est une
+ * copie floutée de l'image (--dg-frost), posée en `fixed` exactement sous l'image nette
+ * (--dg-wall). Les deux variables sont écrites par scripts/glass-wallpaper.sh.
  */
 
 html {
-  --dg-backdrop: #121113;
-  --dg-glass-0: rgba(255, 255, 255, 0.015);
-  --dg-glass-1: rgba(255, 255, 255, 0.035);
-  --dg-glass-2: rgba(255, 255, 255, 0.055);
-  --dg-glass-3: rgba(255, 255, 255, 0.08);
-  --dg-solid: rgba(26, 26, 30, 0.96);
-  --dg-solid-2: rgba(34, 34, 39, 0.97);
-  --dg-line: rgba(255, 255, 255, 0.08);
-  --dg-line-strong: rgba(255, 255, 255, 0.14);
-  --dg-text: #e8e6ea;
-  --dg-text-soft: #a9a6b0;
-  --dg-accent: #8f9bff;
-  --dg-radius: 12px;
+  --dg-accent: #8b5cf6;
+  --dg-accent-strong: #7c3aed;
+  --dg-accent-soft: rgba(139, 92, 246, 0.22);
+  --dg-shade: rgba(6, 6, 12, 0.5);            /* voile sur l'image nette (zone centrale) */
+  --dg-frost-tint: rgba(14, 13, 22, 0.42);    /* teinte du verre des colonnes */
+  --dg-float-tint: rgba(16, 15, 24, 0.78);    /* menus, fenêtres, infobulles */
+  --dg-line: rgba(255, 255, 255, 0.10);
+  --dg-line-strong: rgba(255, 255, 255, 0.18);
+  --dg-hi: rgba(255, 255, 255, 0.07);         /* reflet du haut des panneaux */
+  --dg-text: #eceaf2;
+  --dg-text-soft: #b3afbf;
+  --dg-radius: 14px;
 
-  background:
-    radial-gradient(1200px 800px at 12% -10%, rgba(120, 132, 255, 0.10), transparent 60%),
-    radial-gradient(900px 700px at 110% 110%, rgba(200, 120, 255, 0.07), transparent 60%),
-    var(--dg-backdrop) !important;
+  background: linear-gradient(var(--dg-shade), var(--dg-shade)), var(--dg-wall, none) center / cover fixed, #0c0b10 !important;
 }
 
 body,
-#app-mount {
+#app-mount,
+[class*="bg_"],
+[class*="app_"],
+[class*="layers_"],
+[class*="baseLayer_"] {
   background: transparent !important;
 }
 
-/* Couleurs : thèmes sombres de Discord (dark, darker, midnight). */
+/* ── Couleurs (thèmes sombres de Discord) ─────────────────────────────── */
 html .theme-dark,
 html .theme-darker,
 html .theme-midnight,
@@ -43,11 +43,11 @@ html.theme-dark,
 html.theme-darker,
 html.theme-midnight {
   --background-base-lowest: transparent;
-  --background-base-lower: var(--dg-glass-0);
-  --background-base-low: var(--dg-glass-1);
-  --background-surface-high: var(--dg-solid);
-  --background-surface-higher: var(--dg-solid);
-  --background-surface-highest: var(--dg-solid-2);
+  --background-base-lower: transparent;
+  --background-base-low: transparent;
+  --background-surface-high: var(--dg-float-tint);
+  --background-surface-higher: var(--dg-float-tint);
+  --background-surface-highest: rgba(30, 28, 42, 0.86);
   --background-gradient-lowest: transparent;
   --background-gradient-lower: transparent;
   --background-gradient-low: transparent;
@@ -57,29 +57,29 @@ html.theme-midnight {
   --chat-background: transparent;
   --home-background: transparent;
   --app-frame-background: transparent;
-  --panel-bg: var(--dg-glass-1);
-  --card-background-default: var(--dg-glass-2);
-  --card-secondary-bg: var(--dg-glass-2);
-  --modal-background: var(--dg-solid);
-  --modal-footer-background: var(--dg-solid-2);
-  --channeltextarea-background: var(--dg-glass-3);
-  --input-background-default: var(--dg-glass-2);
-  --background-code: rgba(0, 0, 0, 0.35);
+  --panel-bg: transparent;
+  --card-background-default: rgba(255, 255, 255, 0.05);
+  --card-secondary-bg: rgba(255, 255, 255, 0.06);
+  --modal-background: var(--dg-float-tint);
+  --modal-footer-background: rgba(255, 255, 255, 0.04);
+  --channeltextarea-background: rgba(255, 255, 255, 0.07);
+  --input-background-default: rgba(255, 255, 255, 0.06);
+  --background-code: rgba(0, 0, 0, 0.4);
 
-  --background-mod-subtle: rgba(255, 255, 255, 0.04);
-  --background-mod-muted: rgba(255, 255, 255, 0.06);
-  --background-mod-normal: rgba(255, 255, 255, 0.08);
-  --background-mod-strong: rgba(255, 255, 255, 0.12);
-  --interactive-background-hover: rgba(255, 255, 255, 0.06);
-  --interactive-background-active: rgba(255, 255, 255, 0.09);
-  --interactive-background-selected: rgba(255, 255, 255, 0.11);
+  --background-mod-subtle: rgba(255, 255, 255, 0.05);
+  --background-mod-muted: rgba(255, 255, 255, 0.07);
+  --background-mod-normal: rgba(255, 255, 255, 0.10);
+  --background-mod-strong: rgba(255, 255, 255, 0.14);
+  --interactive-background-hover: rgba(255, 255, 255, 0.08);
+  --interactive-background-active: rgba(255, 255, 255, 0.12);
+  --interactive-background-selected: rgba(255, 255, 255, 0.14);
 
   --border-subtle: var(--dg-line);
-  --border-faint: rgba(255, 255, 255, 0.05);
+  --border-faint: rgba(255, 255, 255, 0.06);
   --border-muted: var(--dg-line);
   --border-normal: var(--dg-line-strong);
-  --border-strong: rgba(255, 255, 255, 0.2);
-  --app-frame-border: var(--dg-line);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --app-frame-border: transparent;
   --chat-border: var(--dg-line);
   --card-border-default: var(--dg-line);
   --input-border-default: var(--dg-line);
@@ -87,30 +87,109 @@ html.theme-midnight {
   --text-default: var(--dg-text);
   --text-strong: #ffffff;
   --text-muted: var(--dg-text-soft);
-  --text-link: var(--dg-accent);
+  --text-link: #b69cff;
   --interactive-text-default: var(--dg-text-soft);
   --interactive-text-hover: var(--dg-text);
   --interactive-text-active: #ffffff;
+
+  --brand-500: var(--dg-accent-strong);
+  --brand-560: #6d28d9;
+  --brand-600: #5b21b6;
+  --brand-400: #a78bfa;
+  --brand-360: #b69cff;
+  --brand-500-hsl: 262 83% 58%;
 }
 
-/* Fenêtres, menus contextuels et infobulles : presque opaques, coins arrondis, ombre douce. */
+/* ── Verre dépoli : colonnes ──────────────────────────────────────────── */
+[class*="sidebar_"]:not([class*="sidebarList"]),
+[class*="nowPlayingColumn_"],
+[class*="membersWrap_"],
+[class*="profilePanel_"],
+[class*="searchResultsWrap_"] {
+  background:
+    linear-gradient(180deg, var(--dg-hi), transparent 120px),
+    linear-gradient(var(--dg-frost-tint), var(--dg-frost-tint)),
+    var(--dg-frost, none) center / cover fixed !important;
+  box-shadow: inset -1px 0 0 var(--dg-line);
+}
+
+[class*="nowPlayingColumn_"],
+[class*="membersWrap_"],
+[class*="profilePanel_"],
+[class*="searchResultsWrap_"] {
+  box-shadow: inset 1px 0 0 var(--dg-line);
+}
+
+/* Le rail des serveurs : une bande plus sombre dans le verre. */
+nav[class*="guilds_"] {
+  background: rgba(0, 0, 0, 0.22) !important;
+  box-shadow: inset -1px 0 0 var(--dg-line);
+}
+
+/* Barre utilisateur (en bas à gauche) : une pastille de verre. */
+[class*="panels_"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius);
+  margin: 0 8px 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--dg-hi);
+}
+
+/* Barre de titre et en-têtes : transparentes, fine ligne de séparation. */
+[class^="bar_"],
+section[class*="title_"] {
+  background: transparent !important;
+  box-shadow: 0 1px 0 var(--dg-line);
+}
+
+/* ── Éléments flottants : verre plus opaque, coins arrondis ────────────── */
 [class*="menu_"],
 [class*="popout_"],
-[class*="tooltip_"] {
-  border: 1px solid var(--dg-line);
+[class*="tooltip_"],
+[class*="autocomplete_"],
+[role="dialog"] > [class*="root_"] {
+  background:
+    linear-gradient(var(--dg-float-tint), var(--dg-float-tint)),
+    var(--dg-frost, none) center / cover fixed !important;
+  border: 1px solid var(--dg-line-strong);
   border-radius: var(--dg-radius);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--dg-hi);
 }
 
-/* Zone de saisie : une pastille de verre. */
+/* ── Sélections et éléments actifs ────────────────────────────────────── */
+[class*="selected_"][class*="interactive_"],
+[class*="modeSelected_"],
+[class*="channel_"][class*="selected_"] > div {
+  background: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px var(--dg-line);
+  border-radius: 10px;
+}
+
+/* Onglets Amis (En ligne / Tous…) : pastilles de verre, l'actif en violet. */
+[role="tab"][aria-selected="true"] {
+  background: var(--dg-accent-soft) !important;
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.55);
+  color: #fff !important;
+}
+
+/* Catégories des messages privés (Vencord BetterFolders / sections) : petit accent. */
+[class*="privateChannelsHeaderContainer_"],
+h2[class*="headerText_"] {
+  color: #c4b5fd !important;
+  letter-spacing: 0.04em;
+}
+
+/* ── Zone de saisie ───────────────────────────────────────────────────── */
 [class*="channelTextArea_"] [class*="scrollableContainer_"] {
+  background: rgba(255, 255, 255, 0.07) !important;
   border: 1px solid var(--dg-line);
   border-radius: var(--dg-radius);
+  box-shadow: inset 0 1px 0 var(--dg-hi);
 }
 
-/* Barres de défilement discrètes. */
+/* ── Barres de défilement discrètes ───────────────────────────────────── */
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-track {

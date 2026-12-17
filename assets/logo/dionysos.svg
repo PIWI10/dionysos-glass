@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <title>Dionysos Glass</title>
+  <defs>
+    <!-- Tuile : verre graphite, reflet en haut -->
+    <linearGradient id="tile" x1="0.2" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#2a2733"/>
+      <stop offset="0.55" stop-color="#15131b"/>
+      <stop offset="1" stop-color="#0a090d"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="0.75" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tileEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.18"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.66" r="0.48">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Grain : verre teinté vin, lumière qui traverse en bas -->
+    <radialGradient id="grape" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#7e4be0"/>
+      <stop offset="0.6" stop-color="#4a1a9e"/>
+      <stop offset="1" stop-color="#1d0846"/>
+    </radialGradient>
+    <radialGradient id="caustic" cx="0.62" cy="0.82" r="0.42">
+      <stop offset="0" stop-color="#e3d2ff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#c4a6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.45"/>
+    </linearGradient>
+    <!-- Feuille : verre dépoli -->
+    <linearGradient id="leaf" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#b9c0d6" stop-opacity="0.72"/>
+    </linearGradient>
+    <g id="g">
+      <circle r="52" fill="url(#grape)" fill-opacity="0.94"/>
+      <circle r="52" fill="url(#caustic)"/>
+      <circle r="50.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+      <path d="M -34 -14 A 37 37 0 0 1 -10 -36" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="7" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#tile)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#glow)"/>
+  <path d="M24 136 A 112 112 0 0 1 136 24 H 376 A 112 112 0 0 1 488 136 V 200 C 380 236 132 236 24 200 Z" fill="url(#sheen)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="110.5" fill="none" stroke="url(#tileEdge)" stroke-width="3"/>
+
+  <!-- Vrille -->
+  <path d="M248 172 C 230 146 196 150 186 126 C 178 106 196 90 214 98 C 226 104 224 120 212 120" fill="none" stroke="#ece9f5" stroke-opacity="0.85" stroke-width="8" stroke-linecap="round"/>
+  <!-- Tige -->
+  <path d="M256 190 C 256 158 262 132 276 110" fill="none" stroke="#ece9f5" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Feuille de vigne à trois lobes -->
+  <path d="M272 118
+           C 270 96 280 74 300 64
+           C 306 78 314 84 326 84
+           C 330 66 344 54 364 50
+           C 362 68 370 80 386 84
+           C 400 72 420 72 434 80
+           C 422 92 418 108 424 124
+           C 406 122 394 130 388 144
+           C 400 154 404 168 400 182
+           C 380 176 362 180 348 192
+           C 338 172 320 160 300 158
+           C 290 146 278 134 272 118 Z" fill="url(#leaf)"/>
+  <path d="M278 120 C 320 118 360 104 420 84 M 330 122 C 346 144 362 160 392 176 M 336 116 C 340 98 350 78 364 56" fill="none" stroke="#5b21b6" stroke-opacity="0.32" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Grappe 3-2-1, grains qui se chevauchent -->
+  <use href="#g" x="164" y="244"/>
+  <use href="#g" x="256" y="244"/>
+  <use href="#g" x="348" y="244"/>
+  <use href="#g" x="210" y="328"/>
+  <use href="#g" x="302" y="328"/>
+  <use href="#g" x="256" y="410"/>
+</svg>
