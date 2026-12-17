@@ -92,9 +92,16 @@ On Windows and macOS the app uses the system webview (WebView2, WebKit), as Dori
 
 | System | Engine | Package | State |
 |---|---|---|---|
-| Linux x86_64 | CEF (Chromium 146), bundled | `tar.gz`, installed by `install.sh` | tried by the author |
-| Windows 10/11 x64 | WebView2 (Edge) | NSIS installer, `install.ps1` | built by CI, **not tried yet** |
+| Linux x86_64 | CEF (Chromium 146), bundled | `tar.gz`, installed by `install.sh` | used by the author (Arch); **tested** on fresh Ubuntu 22.04 and 24.04 |
+| Windows 10/11 x64 | WebView2 (Edge) | NSIS installer, `install.ps1` | **tested** on a fresh Windows (Server 2025) |
 | macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | built by CI, **not tried yet** |
+
+Tests: [the smoke test](.github/workflows/smoke-test.yml) installs the latest release with the commands
+below on fresh GitHub machines, starts it and checks it (Discord page, Shelter, Vencord, theme, WebRTC on
+Ubuntu; page and Shelter plugins on Windows). On **Ubuntu 23.10 and newer**, `install.sh` asks for `sudo`
+once to install an AppArmor profile that lets Chromium's sandbox run (as Chrome or VS Code do); without it
+the app still starts, without the sandbox. A minimal Ubuntu (no desktop) also needs
+`libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxkbcommon-x11-0`.
 
 Windows and macOS builds are not signed: expect a SmartScreen warning (Windows) and a Gatekeeper
 warning (macOS; `install.sh` removes the download quarantine for you).

@@ -57,9 +57,16 @@ Sous Windows et macOS, l'appli utilise le moteur web du système (WebView2, WebK
 
 | Système | Moteur | Paquet | État |
 |---|---|---|---|
-| Linux x86_64 | CEF (Chromium 146), embarqué | `tar.gz`, installé par `install.sh` | essayé par l'auteur |
-| Windows 10/11 x64 | WebView2 (Edge) | installeur NSIS, `install.ps1` | compilé par la CI, **pas encore essayé** |
+| Linux x86_64 | CEF (Chromium 146), embarqué | `tar.gz`, installé par `install.sh` | utilisé par l'auteur (Arch) ; **testé** sur Ubuntu 22.04 et 24.04 neufs |
+| Windows 10/11 x64 | WebView2 (Edge) | installeur NSIS, `install.ps1` | **testé** sur un Windows neuf (Server 2025) |
 | macOS (Apple Silicon) | WebKit du système | `.dmg`, installé par `install.sh` | compilé par la CI, **pas encore essayé** |
+
+Tests : [le smoke test](.github/workflows/smoke-test.yml) installe la dernière version avec les commandes
+ci-dessous sur des machines GitHub neuves, la lance et la vérifie (page Discord, Shelter, Vencord, thème,
+WebRTC sous Ubuntu ; page et plugins Shelter sous Windows). Sous **Ubuntu 23.10 et plus**, `install.sh`
+demande `sudo` une fois pour poser un profil AppArmor qui laisse tourner le bac à sable de Chromium (comme
+Chrome ou VS Code) ; sans lui, l'appli démarre quand même, sans bac à sable. Un Ubuntu minimal (sans bureau)
+demande aussi `libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxkbcommon-x11-0`.
 
 Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (Windows) et Gatekeeper
 (macOS ; `install.sh` retire pour toi la quarantaine du téléchargement).
