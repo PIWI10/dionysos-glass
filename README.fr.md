@@ -107,7 +107,7 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 ## Utilisation
 
 - **Image de fond** : `dionysos-glass --wallpaper <image>` (JPEG, PNG ou WebP), puis Ctrl+R dans l'appli ;
-  `--wallpaper none` revient au dégradé. Sous Windows : `"Dionysos Glass.exe" --wallpaper <image>` ; sous
+  `--wallpaper none` revient au dégradé. Sous Windows : `& "$env:LOCALAPPDATA\Dionysos Glass\dionysos-glass.exe" --wallpaper <image>` (PowerShell) ; sous
   macOS : `"~/Applications/Dionysos Glass.app/Contents/MacOS/dionysos-glass" --wallpaper <image>`.
   Transparence : variables `--dg-shade` (voile du centre) et `--dg-frost-tint` (verre des colonnes) en
   tête de `themes/dionysos-glass.css`.

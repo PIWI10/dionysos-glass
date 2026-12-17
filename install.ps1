@@ -31,7 +31,7 @@ try {
   # NSIS : /S = silencieux, installation pour l'utilisateur courant.
   Start-Process -FilePath $setup -ArgumentList '/S' -Wait
   Write-Host 'Installed: "Dionysos Glass" is in the Start menu.'
-  Write-Host 'Background picture: "Dionysos Glass.exe" --wallpaper <picture>   (none = gradient)'
+  Write-Host 'Background picture: & "$env:LOCALAPPDATA\Dionysos Glass\dionysos-glass.exe" --wallpaper <picture>   (none = gradient)'
 }
 finally {
   Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue

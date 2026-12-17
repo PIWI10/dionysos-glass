@@ -143,7 +143,7 @@ bash install.sh --from-source   # Linux: builds from a clone (Rust 1.96+, Node +
 
 - **Background picture**: `dionysos-glass --wallpaper <picture>` (any JPEG, PNG or WebP), then Ctrl+R in
   the app; `--wallpaper none` goes back to the gradient. On Windows the command is
-  `"Dionysos Glass.exe" --wallpaper <picture>`; on macOS,
+  `& "$env:LOCALAPPDATA\Dionysos Glass\dionysos-glass.exe" --wallpaper <picture>` (PowerShell); on macOS,
   `"~/Applications/Dionysos Glass.app/Contents/MacOS/dionysos-glass" --wallpaper <picture>`. Transparency: the `--dg-shade` (veil over the middle) and
   `--dg-frost-tint` (glass of the columns) variables at the top of `themes/dionysos-glass.css`.
 - **Add a Vencord plugin** (needs a clone, git, Node and pnpm): create `vencord/userplugins/<name>/index.ts`,
