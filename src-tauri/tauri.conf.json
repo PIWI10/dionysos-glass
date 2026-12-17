@@ -49,9 +49,10 @@
       }
     }
   },
-  "productName": "Dorion",
+  "productName": "Dionysos Glass",
+  "mainBinaryName": "dionysos-glass",
   "version": "7.1.0",
-  "identifier": "com.spikehd.dorion",
+  "identifier": "com.piwi10.dionysos-glass",
   "plugins": {
     "deep-link": {
       "desktop": {

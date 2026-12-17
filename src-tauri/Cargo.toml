@@ -1,9 +1,9 @@
 [package]
-name = "Dorion"
+name = "dionysos-glass"
 version = "7.1.0"
-description = "Tiny alternative Discord client with a smaller footprint, themes and plugins, multi-profile, and more!"
-authors = ["SpikeHD"]
-license = ""
+description = "Dionysos Glass : client Discord en Rust (fork de Dorion, CEF) avec Vencord compilé en local"
+authors = ["SpikeHD", "PIWI10"]
+license = "GPL-3.0-only"
 repository = ""
 edition = "2024"
 rust-version = "1.96"

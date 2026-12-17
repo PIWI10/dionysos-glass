@@ -6,18 +6,11 @@ use crate::util::paths::{config_is_local, updater_dir};
 
 #[tauri::command]
 pub async fn update_check(win: tauri::WebviewWindow<crate::Runtime>) -> Vec<String> {
-  let mut to_update = vec![];
-
-  log!("Checking for updates...");
-
-  let main_rel = maybe_latest_main_release(&win).await;
-
-  if main_rel.is_ok() && main_rel.unwrap() {
-    log!("Available update for Dorion!");
-    to_update.push("dorion".to_string());
-  }
-
-  to_update
+  // Dionysos Glass : pas de mise à jour automatique. Celle de Dorion remplacerait ce fork par le
+  // Dorion officiel ; les mises à jour passent par un rebase sur le nouveau tag de l'amont.
+  let _ = &win;
+  log!("Mises à jour automatiques désactivées (fork Dionysos Glass)");
+  vec![]
 }
 
 #[tauri::command]
@@ -65,6 +58,7 @@ pub async fn do_update(win: tauri::WebviewWindow<crate::Runtime>, to_update: Vec
   win.emit("update_complete", ()).unwrap_or_default();
 }
 
+#[allow(dead_code)] // Dionysos Glass : plus appelée (pas de mise à jour auto)
 pub async fn maybe_latest_main_release(
   win: &tauri::WebviewWindow<crate::Runtime>,
 ) -> Result<bool, Box<dyn std::error::Error + Sync + Send>> {

@@ -102,6 +102,12 @@ fn should_disable_plugins() -> bool {
   args::is_safemode()
 }
 
+/// Dionysos Glass : bac à sable de Chromium coupé seulement sur demande explicite.
+#[cfg(target_os = "linux")]
+fn no_sandbox_requested() -> bool {
+  std::env::var("DIONYSOS_NO_SANDBOX").is_ok_and(|v| v == "1")
+}
+
 fn main() {
   // Handle CEF helper args before main arg processing
   #[cfg(target_os = "linux")]
@@ -110,8 +116,10 @@ fn main() {
     return;
   }
 
+  // Dionysos Glass : Dorion relance toujours le processus avec --no-sandbox. Ici le bac à sable
+  // de Chromium reste actif ; DIONYSOS_NO_SANDBOX=1 rétablit l'ancien comportement en dépannage.
   #[cfg(target_os = "linux")]
-  if std::env::var_os("DORION_CEF_ARG_REEXEC").is_none() {
+  if no_sandbox_requested() && std::env::var_os("DORION_CEF_ARG_REEXEC").is_none() {
     let argv = std::env::args_os().collect::<Vec<_>>();
 
     if !argv.iter().any(|arg| arg == "--no-sandbox") {
@@ -258,12 +266,22 @@ fn main() {
 
   #[cfg(target_os = "linux")]
   {
-    let mut command_line_args = vec![
-      ("--no-sandbox".into(), None),
-      ("--disable-gpu-sandbox".into(), None),
+    let mut command_line_args: Vec<(String, Option<String>)> = vec![
       ("enable-logging".into(), Some("stderr".into())),
       ("v".into(), Some("1".into())),
+      // Dionysos Glass : WebRTC sur les interfaces publiques ET privées. Avec la politique par
+      // défaut, l'interface Tailscale fait échouer la poignée de main DTLS du vocal Discord.
+      (
+        "force-webrtc-ip-handling-policy".into(),
+        Some("default_public_and_private_interfaces".into()),
+      ),
     ];
+
+    if no_sandbox_requested() {
+      log!("Bac à sable Chromium désactivé (DIONYSOS_NO_SANDBOX=1)");
+      command_line_args.push(("--no-sandbox".into(), None));
+      command_line_args.push(("--disable-gpu-sandbox".into(), None));
+    }
 
     if config.disable_hardware_accel.unwrap_or(false) {
       log!("Hardware acceleration disabled");
@@ -450,7 +468,7 @@ fn main() {
 
       let config = get_config();
       let preinject = PREINJECT.clone();
-      let title = format!("Dorion - v{}", app.package_info().version);
+      let title = format!("Dionysos Glass - v{}", app.package_info().version);
       let mut win = WebviewWindowBuilder::new(app, "main", url_ext)
         .title(title.as_str())
         .resizable(true)

@@ -60,9 +60,9 @@ impl Config {
   pub fn default() -> Self {
     Config {
       // Deprecated
-      theme: Option::from("none".to_string()),
+      theme: Option::from("dionysos-glass.css".to_string()),
 
-      themes: Option::from(vec!["none".to_string()]),
+      themes: Option::from(vec!["dionysos-glass.css".to_string()]),
       zoom: Option::from("1.0".to_string()),
       client_type: Option::from("default".to_string()),
       sys_tray: Option::from(false),
@@ -77,14 +77,14 @@ impl Config {
       open_on_startup: Option::from(false),
       startup_minimized: Option::from(false),
       autoupdate: Option::from(false),
-      update_notify: Option::from(true),
+      update_notify: Option::from(false),
       desktop_notifications: Option::from(false),
       auto_clear_cache: Option::from(false),
       multi_instance: Option::from(false),
       disable_hardware_accel: Option::from(false),
       blur: Option::from("none".to_string()),
       blur_css: Option::from(true),
-      client_mods: Option::from(vec!["Shelter".to_string()]),
+      client_mods: Option::from(vec!["Shelter".to_string(), "Vencord".to_string()]),
       unread_badge: Option::from(true),
       client_plugins: Option::from(true),
       tray_icon_enabled: Option::from(true),

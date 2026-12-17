@@ -1,0 +1,118 @@
+/**
+ * @name Dionysos Glass
+ * @description Verre graphite neutre pour Discord : fond noir à halos fixes, panneaux translucides, bordures fines.
+ * @author PIWI10
+ * @version 1.0.0
+ *
+ * Aucun filtre ni flou plein écran (coûteux en continu) : le « verre » vient de couches
+ * translucides posées sur un fond dégradé statique. Les menus et fenêtres restent presque opaques
+ * pour rester lisibles au-dessus du contenu.
+ */
+
+html {
+  --dg-backdrop: #121113;
+  --dg-glass-0: rgba(255, 255, 255, 0.015);
+  --dg-glass-1: rgba(255, 255, 255, 0.035);
+  --dg-glass-2: rgba(255, 255, 255, 0.055);
+  --dg-glass-3: rgba(255, 255, 255, 0.08);
+  --dg-solid: rgba(26, 26, 30, 0.96);
+  --dg-solid-2: rgba(34, 34, 39, 0.97);
+  --dg-line: rgba(255, 255, 255, 0.08);
+  --dg-line-strong: rgba(255, 255, 255, 0.14);
+  --dg-text: #e8e6ea;
+  --dg-text-soft: #a9a6b0;
+  --dg-accent: #8f9bff;
+  --dg-radius: 12px;
+
+  background:
+    radial-gradient(1200px 800px at 12% -10%, rgba(120, 132, 255, 0.10), transparent 60%),
+    radial-gradient(900px 700px at 110% 110%, rgba(200, 120, 255, 0.07), transparent 60%),
+    var(--dg-backdrop) !important;
+}
+
+body,
+#app-mount {
+  background: transparent !important;
+}
+
+/* Couleurs : thèmes sombres de Discord (dark, darker, midnight). */
+html .theme-dark,
+html .theme-darker,
+html .theme-midnight,
+html.theme-dark,
+html.theme-darker,
+html.theme-midnight {
+  --background-base-lowest: transparent;
+  --background-base-lower: var(--dg-glass-0);
+  --background-base-low: var(--dg-glass-1);
+  --background-surface-high: var(--dg-solid);
+  --background-surface-higher: var(--dg-solid);
+  --background-surface-highest: var(--dg-solid-2);
+  --background-gradient-lowest: transparent;
+  --background-gradient-lower: transparent;
+  --background-gradient-low: transparent;
+  --background-gradient-high: transparent;
+  --background-gradient-chat: transparent;
+  --chat-background-default: transparent;
+  --chat-background: transparent;
+  --home-background: transparent;
+  --app-frame-background: transparent;
+  --panel-bg: var(--dg-glass-1);
+  --card-background-default: var(--dg-glass-2);
+  --card-secondary-bg: var(--dg-glass-2);
+  --modal-background: var(--dg-solid);
+  --modal-footer-background: var(--dg-solid-2);
+  --channeltextarea-background: var(--dg-glass-3);
+  --input-background-default: var(--dg-glass-2);
+  --background-code: rgba(0, 0, 0, 0.35);
+
+  --background-mod-subtle: rgba(255, 255, 255, 0.04);
+  --background-mod-muted: rgba(255, 255, 255, 0.06);
+  --background-mod-normal: rgba(255, 255, 255, 0.08);
+  --background-mod-strong: rgba(255, 255, 255, 0.12);
+  --interactive-background-hover: rgba(255, 255, 255, 0.06);
+  --interactive-background-active: rgba(255, 255, 255, 0.09);
+  --interactive-background-selected: rgba(255, 255, 255, 0.11);
+
+  --border-subtle: var(--dg-line);
+  --border-faint: rgba(255, 255, 255, 0.05);
+  --border-muted: var(--dg-line);
+  --border-normal: var(--dg-line-strong);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --app-frame-border: var(--dg-line);
+  --chat-border: var(--dg-line);
+  --card-border-default: var(--dg-line);
+  --input-border-default: var(--dg-line);
+
+  --text-default: var(--dg-text);
+  --text-strong: #ffffff;
+  --text-muted: var(--dg-text-soft);
+  --text-link: var(--dg-accent);
+  --interactive-text-default: var(--dg-text-soft);
+  --interactive-text-hover: var(--dg-text);
+  --interactive-text-active: #ffffff;
+}
+
+/* Fenêtres, menus contextuels et infobulles : presque opaques, coins arrondis, ombre douce. */
+[class*="menu_"],
+[class*="popout_"],
+[class*="tooltip_"] {
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Zone de saisie : une pastille de verre. */
+[class*="channelTextArea_"] [class*="scrollableContainer_"] {
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius);
+}
+
+/* Barres de défilement discrètes. */
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent !important;
+}

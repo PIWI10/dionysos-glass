@@ -10,12 +10,12 @@
     "linux": {
       "deb": {
         "files": {
-          "usr/lib/dorion": ".cef"
+          "usr/lib/dionysos-glass": ".cef"
         }
       },
       "rpm": {
         "files": {
-          "/usr/lib/dorion": ".cef"
+          "/usr/lib/dionysos-glass": ".cef"
         },
         "compression": {
           "type": "zstd",

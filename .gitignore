@@ -40,3 +40,6 @@ scripts/fetch-cef/target/
 /flatpak/build
 /flatpak/out
 /flatpak/repo
+
+# Dionysos Glass
+vencord/.src/

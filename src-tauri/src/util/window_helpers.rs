@@ -26,7 +26,7 @@ fn useragent(_chrome_version: Option<String>) -> String {
 }
 
 pub fn clear_cache_check() {
-  let appdata = dirs::data_dir().unwrap_or_default().join("dorion");
+  let appdata = dirs::data_dir().unwrap_or_default().join(crate::util::paths::APP_DIR);
 
   if !appdata.exists() {
     std::fs::create_dir_all(&appdata).expect("Failed to create dorion appdata dir!");
@@ -45,7 +45,7 @@ pub fn clear_cache_check() {
 pub fn set_clear_cache(win: tauri::WebviewWindow<crate::Runtime>) {
   // Create a file called "clear_cache" in the appdata dir
   // This will be read by the window when it closes
-  let appdata = dirs::data_dir().unwrap_or_default().join("dorion");
+  let appdata = dirs::data_dir().unwrap_or_default().join(crate::util::paths::APP_DIR);
 
   if !appdata.exists() {
     std::fs::create_dir_all(&appdata).expect("Failed to create dorion appdata dir!");
