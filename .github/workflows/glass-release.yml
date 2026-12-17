@@ -34,7 +34,8 @@ jobs:
             platform: windows-latest
             target: x86_64-pc-windows-msvc
           - name: macos-arm64
-            platform: macos-latest
+            # macos-latest attendait souvent plus de 15 min une machine (annulé) ; macos-14 = arm64.
+            platform: macos-14
             target: aarch64-apple-darwin
 
     steps:
@@ -106,7 +107,9 @@ jobs:
   release:
     name: Release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/glass-')
+    # Publie ce qui a été compilé même si une plateforme manque (une machine macOS introuvable ne
+    # bloque plus Linux et Windows) ; la plateforme manquante s'ajoute ensuite avec gh release upload.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/glass-') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
