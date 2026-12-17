@@ -1,12 +1,68 @@
-<p align="center"><img src="assets/logo/dionysos.svg" width="128" alt="Logo Dionysos Glass : grappe de raisin en verre"></p>
+<!-- vitrine:debut -->
+<p align="center">
+  <img src="docs/vitrine/logo.png" width="200" alt="Logo de Dionysos Glass">
+</p>
 
-# Dionysos Glass
+<h1 align="center">Dionysos Glass : Discord en Rust, avec ton Vencord, en verre</h1>
+
+<p align="center"><b>Un client Discord dans une fenêtre Rust, avec le vocal, le partage d'écran et ton propre Vencord compilé en local.</b></p>
+
+<p align="center">
+  Fork de <a href="https://github.com/SpikeHD/Dorion">Dorion</a> 7.1 : Chromium 146 via CEF, aucun code téléchargé au lancement, bac à sable réactivé.<br>
+  Thème en verre dépoli sur l'image de ton choix, sans flou calculé en continu. Installation en une commande.
+</p>
+
+<p align="center">
+  <img src="docs/vitrine/badge-1.png" height="24" alt="Rust : Tauri + CEF 146">
+  <img src="docs/vitrine/badge-2.png" height="24" alt="fork de : SpikeHD/Dorion">
+  <img src="docs/vitrine/badge-3.png" height="24" alt="Vencord : compilé en local">
+  <img src="docs/vitrine/badge-4.png" height="24" alt="licence : GPL-3.0">
+</p>
+
+<p align="center">
+  <a href="#pourquoi-ce-fork">Pourquoi ce fork</a> ·
+  <a href="#fonctionnalités">Fonctionnalités</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#utilisation">Utilisation</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#limites-connues">Limites connues</a>
+</p>
+
+<p align="center">
+  <a href="#installation"><img src="docs/vitrine/bouton-1.png" height="36" alt="Installation"></a>
+  <a href="#pourquoi-ce-fork"><img src="docs/vitrine/bouton-2.png" height="36" alt="Pourquoi ce fork"></a>
+</p>
+
+<p align="center">
+  <img src="docs/vitrine/hero.png" width="100%" alt="Le thème Dionysos Glass sur l'image « sapphire » : colonnes en verre dépoli, image nette au centre (noms et avatars floutés).">
+</p>
+<p align="center"><sub>Le thème Dionysos Glass sur l'image « sapphire » : colonnes en verre dépoli, image nette au centre (noms et avatars floutés).</sub></p>
+<!-- vitrine:fin -->
 
 Client Discord **en Rust** pour Linux, avec **ton propre Vencord** compilé en local et un thème glass.
 C'est un fork de [Dorion](https://github.com/SpikeHD/Dorion) 7.1.0 (Tauri + CEF/Chromium 146),
 sous la même licence GPL-3.0.
 
 > Dépôt privé. Le README d'origine de Dorion est dans [`README.dorion.md`](README.dorion.md).
+
+<p align="center">
+  <img src="docs/demo.gif" width="760" alt="Dionysos Glass avec trois images de fond : les colonnes en verre dépoli prennent la couleur de l'image">
+</p>
+
+<sub>Vraies captures de l'appli, une par image de fond (`scripts/glass-wallpaper.sh`). Noms, avatars et icônes de serveurs sont floutés.</sub>
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/sapphire.png" alt="Image sapphire"></td>
+    <td><img src="docs/screenshots/mars.png" alt="Image d'une planète orange"></td>
+    <td><img src="docs/screenshots/montagne.png" alt="Image de montagnes en noir et blanc"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>sapphire (par défaut)</sub></td>
+    <td align="center"><sub>planète</sub></td>
+    <td align="center"><sub>montagnes</sub></td>
+  </tr>
+</table>
 
 ## Pourquoi ce fork
 
@@ -145,6 +201,24 @@ répondre aux demandes de micro/caméra/partage d'écran (`permission-request`),
 démarrage de la page (`UserScript`, `injected-time: start`) et gérer un push-to-talk global (portail
 GlobalShortcuts sous Wayland).
 
+<!-- vitrine:avis:debut -->
+## Avertissement
+
+Client non officiel, sans lien avec Discord Inc. Discord est une marque de son propriétaire. Modifier le client (Vencord, Shelter) enfreint les conditions d'utilisation de Discord : à utiliser à tes risques.
+<!-- vitrine:avis:fin -->
+
 ## Licence
 
 GPL-3.0, comme Dorion (© SpikeHD et contributeurs). Modifications © PIWI10.
+
+<!-- vitrine:famille:debut -->
+---
+
+<p align="center"><sub>
+  <b>Applis Rust</b>, dans la même famille :<br>
+  <a href="https://github.com/PIWI10/cerveau-rs">cerveau</a> ·
+  <a href="https://github.com/PIWI10/deezer-rs">deezer-rs</a> ·
+  <a href="https://github.com/PIWI10/nordvpn-rs">nordvpn-rs</a> ·
+  <a href="https://github.com/PIWI10/othelys-portail">Portail Othelys</a>
+</sub></p>
+<!-- vitrine:famille:fin -->

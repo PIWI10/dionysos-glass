@@ -105,6 +105,9 @@ html.theme-midnight {
   --interactive-text-default: var(--dg-text-soft);
   --interactive-text-hover: var(--dg-text);
   --interactive-text-active: #ffffff;
+  --interactive-muted: rgba(214, 210, 226, 0.62);
+  --channels-default: #cfcbdb;
+  --channel-icon: #b9b4c8;
 
   --brand-500: var(--dg-accent-strong);
   --brand-560: #6d28d9;
@@ -203,6 +206,14 @@ section[class*="title_"] {
   flex: 1;
   height: 1px;
   background: linear-gradient(90deg, rgba(139, 92, 246, 0.7), rgba(139, 92, 246, 0));
+}
+
+/* Salons en sourdine et amis hors ligne : moins effacés que chez Discord (30 %), sinon illisibles sur le verre. */
+[class*="modeMuted_"] {
+  opacity: 0.72 !important;
+}
+[class*="offline_"] {
+  opacity: 0.62 !important;
 }
 
 /* ── Zone de saisie ───────────────────────────────────────────────────── */

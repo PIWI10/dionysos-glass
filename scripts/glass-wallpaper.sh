@@ -29,7 +29,8 @@ esac
 
 # Nette : 2560 px de large suffit en plein écran 1440p. Floutée : petite, puis étirée (invisible).
 magick "$src[0]" -auto-orient -resize '2560x1600^' -strip -quality 82 "$dir/wall.jpg"
-magick "$src[0]" -auto-orient -resize '960x600^' -blur 0x18 -strip -quality 80 "$dir/frost.jpg"
+# Le verre est assombri (luminosité 58 %) : le texte des colonnes reste lisible même sur une image claire.
+magick "$src[0]" -auto-orient -resize '960x600^' -blur 0x18 -modulate 58,110 -strip -quality 80 "$dir/frost.jpg"
 
 {
   printf '/* Généré par scripts/glass-wallpaper.sh à partir de %s — ne pas modifier ici. */\n' "${choice:-image déjà choisie}"
