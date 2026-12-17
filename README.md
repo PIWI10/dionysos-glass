@@ -43,7 +43,7 @@ Client Discord **en Rust** pour Linux, avec **ton propre Vencord** compilé en l
 C'est un fork de [Dorion](https://github.com/SpikeHD/Dorion) 7.1.0 (Tauri + CEF/Chromium 146),
 sous la même licence GPL-3.0.
 
-> Dépôt privé. Le README d'origine de Dorion est dans [`README.dorion.md`](README.dorion.md).
+> Le README d'origine de Dorion est dans [`README.dorion.md`](README.dorion.md).
 
 <p align="center">
   <img src="docs/demo.gif" width="760" alt="Dionysos Glass avec trois images de fond : les colonnes en verre dépoli prennent la couleur de l'image">
@@ -216,9 +216,8 @@ GPL-3.0, comme Dorion (© SpikeHD et contributeurs). Modifications © PIWI10.
 
 <p align="center"><sub>
   <b>Applis Rust</b>, dans la même famille :<br>
-  <a href="https://github.com/PIWI10/cerveau-rs">cerveau</a> ·
-  <a href="https://github.com/PIWI10/deezer-rs">deezer-rs</a> ·
-  <a href="https://github.com/PIWI10/nordvpn-rs">nordvpn-rs</a> ·
-  <a href="https://github.com/PIWI10/othelys-portail">Portail Othelys</a>
+  <a href="https://github.com/PIWI10/FM-RS">FM-RS</a> ·
+  <a href="https://github.com/PIWI10/webapps-rs">webapps-rs</a> ·
+  <a href="https://github.com/PIWI10/zapfast-glass">ZapFast Glass</a>
 </sub></p>
 <!-- vitrine:famille:fin -->
