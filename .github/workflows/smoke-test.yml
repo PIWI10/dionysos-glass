@@ -80,8 +80,15 @@ jobs:
           }
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
           $p = Start-Process $exe -PassThru
-          Start-Sleep 45
-          if ($p.HasExited) { throw "dionysos-glass.exe exited (code $($p.ExitCode))" }
+          # Le premier lancement peut prendre plus d'une minute sur ces machines : on attend que
+          # le journal montre la page Discord chargée (plugins Shelter actifs), 4 min au plus.
+          $logFile = "$env:APPDATA\dionysos-glass\logs\latest.log"
+          for ($i = 0; $i -lt 48; $i++) {
+            if ($p.HasExited) { throw "dionysos-glass.exe exited (code $($p.ExitCode))" }
+            if ((Test-Path $logFile) -and ((Get-Content $logFile -Raw) -match 'PTT enabled')) { break }
+            Start-Sleep 5
+          }
+          Start-Sleep 15
           # Capture du bureau (la fenêtre de l'appli).
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
