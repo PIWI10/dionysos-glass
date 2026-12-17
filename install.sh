@@ -75,7 +75,8 @@ download() {
     *) echo "✗ Pas de version précompilée pour $os-$arch : essayer --from-source" >&2; exit 1 ;;
   esac
   tmp="$(mktemp -d)"
-  url="https://github.com/$repo/releases/latest/download"
+  # DIONYSOS_RELEASE_URL : autre source des fichiers (tests, miroir), ex. file:///chemin/vers/dossier
+  url="${DIONYSOS_RELEASE_URL:-https://github.com/$repo/releases/latest/download}"
   echo "→ $asset"
   curl -fL --progress-bar "$url/$asset" -o "$tmp/$asset"
   curl -fsSL "$url/SHA256SUMS" -o "$tmp/SHA256SUMS"

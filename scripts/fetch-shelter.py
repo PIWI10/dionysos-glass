@@ -12,7 +12,7 @@ import urllib.request
 root = pathlib.Path(__file__).resolve().parent.parent
 pins = dict(
     line.split("=", 1)
-    for line in (root / "pins.env").read_text().splitlines()
+    for line in (root / "pins.env").read_text(encoding="utf-8").splitlines()
     if "=" in line and not line.lstrip().startswith("#")
 )
 commit, expected = pins["SHELTER_COMMIT"].strip(), pins["SHELTER_SHA256"].strip()

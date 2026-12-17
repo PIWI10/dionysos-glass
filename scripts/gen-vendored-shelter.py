@@ -16,7 +16,7 @@ out = root / "src-tauri" / "injection" / "vendored_shelter.js"
 
 files = {}
 hosts = set()
-for line in (vendor / "SHA256SUMS").read_text().splitlines():
+for line in (vendor / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
     digest, rel = line.split(maxsplit=1)
     rel = rel.removeprefix("./")
     data = (vendor / rel).read_bytes()
@@ -50,5 +50,5 @@ js = f"""/* Généré par scripts/gen-vendored-shelter.py : ne pas modifier à l
   }};
 }})();
 """
-out.write_text(js)
+out.write_text(js, encoding="utf-8", newline="\n")
 print(f"✓ {len(files)} fichiers de plugins Shelter embarqués ({', '.join(sorted(hosts))})")
