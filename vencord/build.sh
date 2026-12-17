@@ -33,8 +33,16 @@ if [ "${1:-}" = "--import-vesktop" ]; then
     echo "• $dest/settings.json existe déjà : import ignoré"
   elif [ -f "$vs/settings.json" ]; then
     install -Dm600 "$vs/settings.json" "$dest/settings.json"
-    [ -f "$vs/quickCss.css" ] && install -Dm644 "$vs/quickCss.css" "$dest/quickCss.vesktop.css"
-    echo "✓ Réglages Vencord de Vesktop copiés (appliqués au premier lancement)"
+    echo "✓ Réglages des plugins Vencord de Vesktop copiés (appliqués au premier lancement)"
+    # Vencord web garde quickCss et thèmes dans sa base du navigateur : on les range plutôt dans le
+    # dossier de thèmes de Dorion, où on les active à la main (Réglages > Thèmes).
+    themes="$(dirname "$dest")/themes"
+    mkdir -p "$themes"
+    [ -s "$vs/quickCss.css" ] && install -m644 "$vs/quickCss.css" "$themes/vesktop-quickcss.css"
+    for t in "$(dirname "$vs")"/themes/*.css; do
+      [ -f "$t" ] && install -m644 "$t" "$themes/$(basename "$t")"
+    done
+    echo "✓ Thèmes et quickCss de Vesktop copiés dans $themes (non activés)"
   else
     echo "• Pas de réglages Vesktop trouvés dans $vs"
   fi

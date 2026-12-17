@@ -13,6 +13,8 @@ if ! echo "$SHELTER_SHA256  $shelter" | sha256sum -c --status 2>/dev/null; then
   mv "$tmp" "$shelter"
 fi
 
+python3 -I scripts/gen-vendored-shelter.py
+
 [ -d node_modules ] || pnpm install --frozen-lockfile
 ls src-tauri/target/cef/*/cef_linux_x86_64/libcef.so >/dev/null 2>&1 || bash scripts/fetch-cef.sh
 

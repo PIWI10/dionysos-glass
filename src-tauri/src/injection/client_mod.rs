@@ -1,7 +1,10 @@
 //! Client mods de Dionysos Glass.
 //!
-//! Différence avec Dorion : rien n'est téléchargé au lancement.
-//! - Shelter est celui embarqué dans le binaire (`injection/shelter.js`, figé à la compilation).
+//! Différence avec Dorion : aucun code n'est téléchargé au lancement.
+//! - Shelter est celui embarqué dans le binaire (`injection/shelter.js`, commit + sha256 de
+//!   `pins.env`), et les 13 plugins Shelter de Dorion (réglages, barre de titre, push-to-talk…)
+//!   sont servis depuis `vendor/shelter-plugins/` par `injection/vendored_shelter.js`, qui
+//!   intercepte fetch() avant Shelter et refuse tout autre téléchargement vers leurs hôtes.
 //! - Vencord est TON build, lu dans `<config>/vencord/browser.js` et `browser.css`
 //!   (produit par `vencord/build.sh` à partir de Vencord épinglé + `vencord/userplugins/`).
 //! - Au premier lancement, `<config>/vencord/settings.json` (copie des réglages Vesktop) sert de
@@ -17,6 +20,7 @@ use crate::{
 };
 
 flate!(pub static SHELTER: str from "./injection/shelter.js");
+flate!(pub static VENDORED_SHELTER_PLUGINS: str from "./injection/vendored_shelter.js");
 
 const MODS: [&str; 2] = ["Shelter", "Vencord"];
 
@@ -77,7 +81,7 @@ pub fn load_mods_js() -> String {
 
   for mod_name in enabled_mods {
     let script = match mod_name.as_str() {
-      "Shelter" => SHELTER.clone(),
+      "Shelter" => format!("{};{}", *VENDORED_SHELTER_PLUGINS, *SHELTER),
       "Vencord" => match read_vencord_file("browser.js") {
         Some(js) => format!("{};{js}", vencord_settings_seed()),
         None => continue,

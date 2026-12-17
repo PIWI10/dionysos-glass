@@ -43,3 +43,4 @@ scripts/fetch-cef/target/
 
 # Dionysos Glass
 vencord/.src/
+src-tauri/injection/vendored_shelter.js
