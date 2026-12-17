@@ -13,7 +13,7 @@ html {
   --dg-accent: #8b5cf6;
   --dg-accent-strong: #7c3aed;
   --dg-accent-soft: rgba(139, 92, 246, 0.22);
-  --dg-shade: rgba(6, 6, 12, 0.5);            /* voile sur l'image nette (zone centrale) */
+  --dg-shade: rgba(6, 6, 12, 0.56);           /* voile sur l'image nette (zone centrale) */
   --dg-frost-tint: rgba(14, 13, 22, 0.42);    /* teinte du verre des colonnes */
   --dg-float-tint: rgba(16, 15, 24, 0.78);    /* menus, fenêtres, infobulles */
   --dg-line: rgba(255, 255, 255, 0.10);
@@ -23,7 +23,11 @@ html {
   --dg-text-soft: #b3afbf;
   --dg-radius: 14px;
 
-  background: linear-gradient(var(--dg-shade), var(--dg-shade)), var(--dg-wall, none) center / cover fixed, #0c0b10 !important;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.45) 100%) fixed,
+    linear-gradient(var(--dg-shade), var(--dg-shade)),
+    var(--dg-wall, none) center / cover fixed,
+    #0c0b10 !important;
 }
 
 body,
@@ -172,11 +176,23 @@ section[class*="title_"] {
   color: #fff !important;
 }
 
-/* Catégories des messages privés (Vencord BetterFolders / sections) : petit accent. */
-[class*="privateChannelsHeaderContainer_"],
-h2[class*="headerText_"] {
+/* Catégories des messages privés (Vencord PinDMs, « Messages privés ») : titre violet souligné. */
+[class*="privateChannelsHeaderContainer_"] [class*="headerText_"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
   color: #c4b5fd !important;
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+[class*="privateChannelsHeaderContainer_"] [class*="headerText_"]::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.7), rgba(139, 92, 246, 0));
 }
 
 /* ── Zone de saisie ───────────────────────────────────────────────────── */

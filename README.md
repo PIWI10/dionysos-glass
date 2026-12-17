@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/dionysos.svg" width="128" alt="Logo Dionysos Glass : grappe de raisin en verre"></p>
+
 # Dionysos Glass
 
 Client Discord **en Rust** pour Linux, avec **ton propre Vencord** compilé en local et un thème glass.
@@ -33,7 +35,11 @@ figée, et il coupe le bac à sable de Chromium. Dionysos Glass corrige ça :
   activables dans les réglages Dorion (Vencord web ne lit pas de fichiers de thème).
 - Fonctions de Dorion conservées : réglages, barre de titre, push-to-talk global, icône de tâches,
   notifications, Rich Presence (rsRPC), profils multiples, thèmes et plugins Dorion.
-- Thème **Dionysos Glass** : verre graphite neutre, fond `#121113` à halos fixes, sans flou plein écran.
+- Thème **Dionysos Glass** : ton image de fond nette au centre, colonnes en **verre dépoli** (copie
+  floutée de la même image, alignée dessous), menus en verre, accent violet, catégories PinDMs soulignées.
+  Aucun flou calculé en continu : les deux images sont préparées une fois et intégrées au CSS.
+- Logo maison (`assets/logo/dionysos.svg`) : grappe de raisin en verre ; icônes générées par
+  `scripts/gen-icons.sh` (appli, fenêtre, barre système, pastille « non lu »).
 
 ## Installation
 
@@ -55,7 +61,10 @@ Vesktop n'est pas touché.
 - **Réimporter les réglages Vesktop** : supprimer `~/.config/dionysos-glass/vencord/settings.json`,
   puis `vencord/build.sh --import-vesktop` (appliqués au lancement suivant si Vencord n'a encore rien
   enregistré dans l'appli). Thèmes et quickCss de Vesktop vont dans `~/.config/dionysos-glass/themes/`.
-- **Thème** : `~/.config/dionysos-glass/themes/dionysos-glass.css`, activable dans les réglages Dorion.
+- **Image de fond** : `scripts/glass-wallpaper.sh <image ou https://…>` (ou `omarchy` pour ton fond
+  d'écran actuel), puis Ctrl+R dans l'appli. Par défaut : l'image « sapphire » de ClearVision.
+- **Thème** : généré dans `~/.config/dionysos-glass/themes/dionysos-glass.css` à partir de
+  `themes/dionysos-glass.css` ; activable dans les réglages Dorion.
 - **Dépannage** :
   - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` : coupe le bac à sable de Chromium ;
   - `DORION_DEBUG_PORT=9334 dionysos-glass` : outils de dev Chromium (CDP) ;
@@ -86,7 +95,9 @@ scripts/gen-vendored-shelter.py     vérifie les sha256, génère l'intercepteur
 scripts/dionysos-build.sh       Shelter vérifié (sha256) → plugins → binaire → CEF
 vencord/build.sh                Vencord épinglé + userplugins → ~/.config/dionysos-glass/vencord
 vencord/userplugins/            tes plugins Vencord
-themes/dionysos-glass.css       thème glass
+themes/dionysos-glass.css       thème glass (source)
+scripts/glass-wallpaper.sh      image nette + dépolie → thème final dans ~/.config
+assets/logo/dionysos.svg        logo ; scripts/gen-icons.sh régénère src-tauri/icons
 install.sh                      installation utilisateur
 ```
 
@@ -107,7 +118,7 @@ sont ajoutées ensuite. Vérifié : sur 1 059 requêtes au chargement, aucune ve
   (DeepL demanderait du code natif).
 - Fenêtre en XWayland. Bug Dorion ouvert sous Wayland natif sur les touches mortes (#542).
 - **Non encore vérifié** : un vrai appel vocal, le partage d'écran avec le bac à sable actif,
-  le thème sur l'interface connectée (la session de test n'était pas connectée) ; captures à ajouter.
+  pas de captures dans le dépôt (elles montreraient des comptes de tiers).
 
 ## Pourquoi pas webapps-rs (WebKitGTK)
 
@@ -120,8 +131,17 @@ Testé le 2026-12-17, en boucle locale (deux connexions WebRTC dans la même pag
    mars 2026) ne voient **aucune trame**. Témoin : le même script dans Chromium/CEF fait passer les
    trames des deux côtés. Le vocal Discord ne peut donc pas marcher.
 
-Le manque est dans le moteur (backend WebRTC GStreamer de WebKit, en C++), pas dans webshell :
-le corriger voudrait dire modifier et recompiler WebKit à chaque version.
+Le manque est dans le moteur, pas dans webshell : la 2.54 utilise encore le backend WebRTC
+**GStreamer** (`webrtcbin`), qui n'a pas de transformations de trames. Bonne nouvelle : WebKit a
+**supprimé ce backend** le 2026-07-24 (« [GStreamer] Remove the GstWebRTC backend ») et active
+désormais **libwebrtc** (celui de Safari/Chrome, qui a `LibWebRTCRtpSender/ReceiverTransformBackend`)
+dès que `ENABLE_WEB_RTC` est allumé. La prochaine version majeure de WebKitGTK devrait donc lever le
+blocage ; il restera à vérifier le vocal Discord pour de vrai.
+
+Côté webapps-rs, il faudra alors (dans `webshell`) : activer `enable-webrtc` et `enable-media-stream`,
+répondre aux demandes de micro/caméra/partage d'écran (`permission-request`), injecter Vencord au
+démarrage de la page (`UserScript`, `injected-time: start`) et gérer un push-to-talk global (portail
+GlobalShortcuts sous Wayland).
 
 ## Licence
 
