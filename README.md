@@ -1,221 +1,217 @@
 <!-- vitrine:debut -->
 <p align="center">
-  <img src="docs/vitrine/logo.png" width="200" alt="Logo de Dionysos Glass">
+  <img src="docs/vitrine/logo.png" width="200" alt="Dionysos Glass logo">
 </p>
 
-<h1 align="center">Dionysos Glass : Discord en Rust, avec ton Vencord</h1>
+<h1 align="center">Dionysos Glass: Discord in Rust, with your own Vencord</h1>
 
-<p align="center"><b>Un client Discord dans une fenêtre Rust, avec le vocal, le partage d'écran et ton propre Vencord compilé en local.</b></p>
-
-<p align="center">
-  Fork de <a href="https://github.com/SpikeHD/Dorion">Dorion</a> 7.1 : Chromium 146 via CEF, aucun code téléchargé au lancement, bac à sable réactivé.<br>
-  Thème en verre dépoli sur l'image de ton choix, sans flou calculé en continu. Installation en une commande.
-</p>
+<p align="center"><b>A Discord client in a Rust window, with voice, screen sharing and your own Vencord, built locally.</b></p>
 
 <p align="center">
-  <img src="docs/vitrine/badge-1.png" height="24" alt="Rust : Tauri + CEF 146">
-  <img src="docs/vitrine/badge-2.png" height="24" alt="fork de : SpikeHD/Dorion">
-  <img src="docs/vitrine/badge-3.png" height="24" alt="Vencord : compilé en local">
-  <img src="docs/vitrine/badge-4.png" height="24" alt="licence : GPL-3.0">
+  A fork of <a href="https://github.com/SpikeHD/Dorion">Dorion</a> 7.1: Chromium 146 through CEF, no code downloaded at launch, sandbox back on.<br>
+  A frosted glass theme over the picture of your choice, with nothing blurred live. Installed with one command.
 </p>
 
 <p align="center">
-  <a href="#pourquoi-ce-fork">Pourquoi ce fork</a> ·
-  <a href="#fonctionnalités">Fonctionnalités</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="#utilisation">Utilisation</a> ·
+  <img src="docs/vitrine/badge-1.png" height="24" alt="Rust: Tauri + CEF 146">
+  <img src="docs/vitrine/badge-2.png" height="24" alt="fork of: SpikeHD/Dorion">
+  <img src="docs/vitrine/badge-3.png" height="24" alt="Vencord: built locally">
+  <img src="docs/vitrine/badge-4.png" height="24" alt="licence: GPL-3.0">
+</p>
+
+<p align="center">
+  <a href="#why-this-fork">Why this fork</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#usage">Usage</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#limites-connues">Limites connues</a>
+  <a href="#known-limits">Known limits</a>
 </p>
 
 <p align="center">
-  <a href="#installation"><img src="docs/vitrine/bouton-1.png" height="36" alt="Installation"></a>
-  <a href="#pourquoi-ce-fork"><img src="docs/vitrine/bouton-2.png" height="36" alt="Pourquoi ce fork"></a>
+  <a href="#install"><img src="docs/vitrine/bouton-1.png" height="36" alt="Install"></a>
+  <a href="#why-this-fork"><img src="docs/vitrine/bouton-2.png" height="36" alt="Why this fork"></a>
 </p>
 
 <p align="center">
-  <img src="docs/vitrine/hero.png" width="100%" alt="Le thème Dionysos Glass sur l'image « sapphire » : colonnes en verre dépoli, image nette au centre (noms et avatars floutés).">
+  <img src="docs/vitrine/hero.png" width="100%" alt="The Dionysos Glass theme on the &quot;sapphire&quot; picture: frosted glass columns, sharp picture in the middle (names and avatars blurred).">
 </p>
-<p align="center"><sub>Le thème Dionysos Glass sur l'image « sapphire » : colonnes en verre dépoli, image nette au centre (noms et avatars floutés).</sub></p>
+<p align="center"><sub>The Dionysos Glass theme on the "sapphire" picture: frosted glass columns, sharp picture in the middle (names and avatars blurred).</sub></p>
 <!-- vitrine:fin -->
 
-Client Discord **en Rust** pour Linux, avec **ton propre Vencord** compilé en local et un thème glass.
-C'est un fork de [Dorion](https://github.com/SpikeHD/Dorion) 7.1.0 (Tauri + CEF/Chromium 146),
-sous la même licence GPL-3.0.
+> 🇫🇷 [Version française](README.fr.md)
 
-> Le README d'origine de Dorion est dans [`README.dorion.md`](README.dorion.md).
+A Discord client **in Rust** for Linux, with **your own Vencord** built locally and a glass theme.
+It is a fork of [Dorion](https://github.com/SpikeHD/Dorion) 7.1.0 (Tauri + CEF/Chromium 146),
+under the same GPL-3.0 licence.
+
+> Dorion's original README is kept in [`README.dorion.md`](README.dorion.md).
 
 <p align="center">
-  <img src="docs/demo.gif" width="760" alt="Dionysos Glass avec trois images de fond : les colonnes en verre dépoli prennent la couleur de l'image">
+  <img src="docs/demo.gif" width="760" alt="Dionysos Glass with three backgrounds: the frosted glass columns take the colour of the picture">
 </p>
 
-<sub>Vraies captures de l'appli, une par image de fond (`scripts/glass-wallpaper.sh`). Noms, avatars et icônes de serveurs sont floutés.</sub>
+<sub>Real captures of the app, one per background picture (`scripts/glass-wallpaper.sh`). Names, avatars and server icons are blurred.</sub>
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/sapphire.png" alt="Image sapphire"></td>
-    <td><img src="docs/screenshots/mars.png" alt="Image d'une planète orange"></td>
-    <td><img src="docs/screenshots/montagne.png" alt="Image de montagnes en noir et blanc"></td>
+    <td><img src="docs/screenshots/sapphire.png" alt="Sapphire background"></td>
+    <td><img src="docs/screenshots/mars.png" alt="Orange planet background"></td>
+    <td><img src="docs/screenshots/montagne.png" alt="Black and white mountains background"></td>
   </tr>
   <tr>
-    <td align="center"><sub>sapphire (par défaut)</sub></td>
-    <td align="center"><sub>planète</sub></td>
-    <td align="center"><sub>montagnes</sub></td>
+    <td align="center"><sub>sapphire (default)</sub></td>
+    <td align="center"><sub>planet</sub></td>
+    <td align="center"><sub>mountains</sub></td>
   </tr>
 </table>
 
-## Pourquoi ce fork
+## Why this fork
 
-Dorion fait déjà tourner Discord dans une fenêtre Rust, **avec le vocal et le partage d'écran**
-sous Linux (il embarque CEF depuis la 7.0). Mais à chaque lancement, il télécharge du code qu'il
-injecte dans ta session connectée (Vencord « devbuild », Shelter et 13 plugins Shelter) sans version
-figée, et il coupe le bac à sable de Chromium. Dionysos Glass corrige ça :
+Dorion already runs Discord in a Rust window, **with voice and screen sharing** on Linux (it ships
+CEF since 7.0). But on every launch it downloads code and injects it into your logged-in session
+(Vencord "devbuild", Shelter and 13 Shelter plugins), with no pinned version, and it turns
+Chromium's sandbox off. Dionysos Glass fixes that:
 
 | | Dorion 7.1.0 | Dionysos Glass |
 |---|---|---|
-| Vencord | téléchargé à chaque lancement (devbuild) | **ton build local**, Vencord épinglé + tes plugins |
-| Shelter | téléchargé à chaque lancement | embarqué au build, **commit + sha256 épinglés** |
-| 13 plugins Shelter de Dorion | téléchargés à chaque lancement (spikehd.dev, yellowsink.github.io) | **copiés dans `vendor/`**, sha256 vérifiés, servis en local ; tout autre téléchargement vers ces hôtes est refusé |
-| Bac à sable Chromium | coupé (`--no-sandbox`) | **actif pour les pages** (espaces de noms + seccomp, `chrome://sandbox` : « adequately sandboxed ») |
-| Politique WebRTC | par défaut | interfaces publiques **et** privées (pour Tailscale ; effet pas encore vérifié en appel) |
-| Mises à jour | signale les nouvelles versions de Dorion (installation auto en option) | désactivées (rebase manuel) |
-| Thème | aucun | `dionysos-glass.css` actif par défaut |
-| Dossiers | `~/.config/dorion`… | `~/.config/dionysos-glass`… (cohabite avec Dorion/Vesktop) |
+| Vencord | downloaded on every launch (devbuild) | **your local build**: pinned Vencord + your plugins |
+| Shelter | downloaded on every launch | embedded at build time, **commit + sha256 pinned** |
+| Dorion's 13 Shelter plugins | downloaded on every launch (spikehd.dev, yellowsink.github.io) | **copied into `vendor/`**, sha256 checked, served locally; any other download from those hosts is refused |
+| Chromium sandbox | off (`--no-sandbox`) | **on for web pages** (namespaces + seccomp, `chrome://sandbox`: "adequately sandboxed") |
+| WebRTC policy | default | public **and** private interfaces (for Tailscale; not yet checked on a call) |
+| Updates | notifies about new Dorion releases (optional auto-install) | off (manual rebase) |
+| Theme | none | `dionysos-glass.css` on by default |
+| Folders | `~/.config/dorion`… | `~/.config/dionysos-glass`… (lives next to Dorion and Vesktop) |
 
-## Fonctionnalités
+## Features
 
-- Discord complet dans une fenêtre native : vocal, vidéo, partage d'écran, chiffrement DAVE
-  (vérifié : `RTCPeerConnection`, `RTCRtpScriptTransform`, `getDisplayMedia` présents).
-- **Vencord maison** : 181 plugins + les tiens (`vencord/userplugins/`), réglages des plugins repris
-  de Vesktop. Tes thèmes Vesktop (ClearVision…) et ton quickCss sont copiés dans le dossier de thèmes,
-  activables dans les réglages Dorion (Vencord web ne lit pas de fichiers de thème).
-- Fonctions de Dorion conservées : réglages, barre de titre, push-to-talk global, icône de tâches,
-  notifications, Rich Presence (rsRPC), profils multiples, thèmes et plugins Dorion.
-- Thème **Dionysos Glass** : ton image de fond nette au centre, colonnes en **verre dépoli** (copie
-  floutée de la même image, alignée dessous), menus en verre, accent violet, catégories PinDMs soulignées.
-  Aucun flou calculé en continu : les deux images sont préparées une fois et intégrées au CSS.
-- Logo maison (`assets/logo/dionysos.svg`) : grappe de raisin en verre ; icônes générées par
-  `scripts/gen-icons.sh` (appli, fenêtre, barre système, pastille « non lu »).
+- The whole of Discord in a native window: voice, video, screen sharing, DAVE end-to-end encryption
+  (checked: `RTCPeerConnection`, `RTCRtpScriptTransform` and `getDisplayMedia` are there).
+- **Your own Vencord**: 181 plugins plus yours (`vencord/userplugins/`), plugin settings imported from
+  Vesktop. Your Vesktop themes (ClearVision…) and quickCss are copied into the themes folder and can be
+  turned on in Dorion's settings (web Vencord does not read theme files).
+- Dorion's features are kept: settings, title bar, global push-to-talk, tray icon, notifications,
+  Rich Presence (rsRPC), multiple profiles, Dorion themes and plugins.
+- **Dionysos Glass** theme: your background picture, sharp in the middle; **frosted glass** columns (a
+  blurred copy of the same picture, aligned underneath); glass menus; violet accent; underlined PinDMs
+  categories. Nothing is blurred live: both pictures are prepared once and embedded in the CSS.
+- Its own logo (`assets/logo/dionysos.svg`), a bunch of glass grapes; `scripts/gen-icons.sh` makes
+  every icon from it (app, window, tray, "unread" dot).
 
-## Installation
+## Install
 
-Prérequis : Rust (≥ 1.96), Node + pnpm, `curl`, `git`.
+You need Rust (1.96 or newer), Node with pnpm, `curl` and `git`.
 
 ```bash
-./install.sh               # compile, installe dans ~/.local/opt, compile ton Vencord, importe Vesktop
-./install.sh --no-build    # réinstalle le dernier binaire compilé
-./install.sh --uninstall   # retire l'appli (garde ~/.config/dionysos-glass)
+./install.sh               # builds, installs into ~/.local/opt, builds your Vencord, imports Vesktop
+./install.sh --no-build    # reinstalls the last build
+./install.sh --uninstall   # removes the app (keeps ~/.config/dionysos-glass)
 ```
 
-Résultat : commande `dionysos-glass`, lanceur « Dionysos Glass » (gère les liens `discord://`).
-Vesktop n'est pas touché.
+You get a `dionysos-glass` command and a "Dionysos Glass" launcher that handles `discord://` links.
+Vesktop is left alone.
 
-## Utilisation
+## Usage
 
-- **Ajouter un plugin Vencord** : créer `vencord/userplugins/<nom>/index.ts`, puis
-  `vencord/build.sh` et relancer l'appli. Le plugin témoin `dionysosGlass` montre la forme.
-- **Réimporter les réglages Vesktop** : supprimer `~/.config/dionysos-glass/vencord/settings.json`,
-  puis `vencord/build.sh --import-vesktop` (appliqués au lancement suivant si Vencord n'a encore rien
-  enregistré dans l'appli). Thèmes et quickCss de Vesktop vont dans `~/.config/dionysos-glass/themes/`.
-- **Image de fond** : `scripts/glass-wallpaper.sh <image ou https://…>` (ou `omarchy` pour ton fond
-  d'écran actuel), puis Ctrl+R dans l'appli. Par défaut : l'image « sapphire » de ClearVision.
-  Transparence : variables `--dg-shade` (voile du centre) et `--dg-frost-tint` (verre des colonnes)
-  en tête de `themes/dionysos-glass.css`, puis relancer le script.
-- **Thème** : généré dans `~/.config/dionysos-glass/themes/dionysos-glass.css` à partir de
-  `themes/dionysos-glass.css` ; activable dans les réglages Dorion.
-- **Dépannage** :
-  - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` : coupe le bac à sable de Chromium ;
-  - `DORION_DEBUG_PORT=9334 dionysos-glass` : outils de dev Chromium (CDP) ;
-  - `DORION_EXTRA_CEF_ARGS="nom=valeur;…"` : options Chromium en plus.
+- **Add a Vencord plugin**: create `vencord/userplugins/<name>/index.ts`, run `vencord/build.sh` and
+  restart the app. The `dionysosGlass` witness plugin shows the shape.
+- **Import Vesktop's settings again**: delete `~/.config/dionysos-glass/vencord/settings.json`, then run
+  `vencord/build.sh --import-vesktop` (applied on the next launch if Vencord has not saved anything in
+  the app yet). Vesktop's themes and quickCss go to `~/.config/dionysos-glass/themes/`.
+- **Background picture**: `scripts/glass-wallpaper.sh <picture or https://…>` (or `omarchy` for your
+  current Omarchy wallpaper), then Ctrl+R in the app. Default: ClearVision's "sapphire" picture.
+  Transparency: the `--dg-shade` (veil over the middle) and `--dg-frost-tint` (glass of the columns)
+  variables at the top of `themes/dionysos-glass.css`, then run the script again.
+- **Theme**: generated into `~/.config/dionysos-glass/themes/dionysos-glass.css` from
+  `themes/dionysos-glass.css`; can be turned off in Dorion's settings.
+- **Troubleshooting**:
+  - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` turns Chromium's sandbox off;
+  - `DORION_DEBUG_PORT=9334 dionysos-glass` opens Chromium's dev tools port (CDP);
+  - `DORION_EXTRA_CEF_ARGS="name=value;…"` adds Chromium switches.
 
-## Mettre à jour
+## Updating
 
-- **Vencord / Shelter** : changer le commit (et le sha256 pour Shelter) dans [`pins.env`](pins.env),
-  relire le diff de l'amont, puis `DIONYSOS_REBUILD_VENCORD=1 ./install.sh`.
-- **Plugins Shelter de Dorion** : `scripts/vendor-shelter-plugins.sh`, relire `git diff vendor/`,
-  committer, puis `./install.sh`.
-- **Dorion** : `git fetch upstream --tags`, puis `git rebase <nouveau tag>` de la branche `glass`
-  (toujours le **tag**, pas le commit « Release »), puis `./install.sh`.
+- **Vencord / Shelter**: change the commit (and the sha256 for Shelter) in [`pins.env`](pins.env), read
+  the upstream diff, then `DIONYSOS_REBUILD_VENCORD=1 ./install.sh`.
+- **Dorion's Shelter plugins**: `scripts/vendor-shelter-plugins.sh`, read `git diff vendor/`, commit,
+  then `./install.sh`.
+- **Dorion**: `git fetch upstream --tags`, then `git rebase <new tag>` on the `glass` branch (always
+  the **tag**, never the "Release" commit), then `./install.sh`.
 
 ## Architecture
 
 ```
-src-tauri/                      Rust (Tauri 2 + tauri-runtime-cef), code de Dorion
-  src/injection/client_mod.rs   Shelter + plugins embarqués, Vencord local, réglages     [modifié]
-  src/main.rs                   options CEF : bac à sable, politique WebRTC              [modifié]
-  src/release.rs                mise à jour auto désactivée                              [modifié]
-  src/util/paths.rs             APP_DIR = dionysos-glass                                 [modifié]
-  src/config.rs                 Vencord + thème glass par défaut                         [modifié]
-pins.env                        versions figées de Shelter et Vencord
-vendor/shelter-plugins/         les 13 plugins Shelter de Dorion + SHA256SUMS
-scripts/vendor-shelter-plugins.sh   recopie ces plugins (mise à jour)
-scripts/gen-vendored-shelter.py     vérifie les sha256, génère l'intercepteur fetch embarqué
-scripts/dionysos-build.sh       Shelter vérifié (sha256) → plugins → binaire → CEF
-vencord/build.sh                Vencord épinglé + userplugins → ~/.config/dionysos-glass/vencord
-vencord/userplugins/            tes plugins Vencord
-themes/dionysos-glass.css       thème glass (source)
-scripts/glass-wallpaper.sh      image nette + dépolie → thème final dans ~/.config
-assets/logo/dionysos.svg        logo ; scripts/gen-icons.sh régénère src-tauri/icons
-install.sh                      installation utilisateur
+src-tauri/                      Rust (Tauri 2 + tauri-runtime-cef), Dorion's code
+  src/injection/client_mod.rs   embedded Shelter + plugins, local Vencord, settings      [changed]
+  src/main.rs                   CEF switches: sandbox, WebRTC policy                    [changed]
+  src/release.rs                auto-update turned off                                  [changed]
+  src/util/paths.rs             APP_DIR = dionysos-glass                                [changed]
+  src/config.rs                 Vencord + glass theme by default                        [changed]
+pins.env                        pinned versions of Shelter and Vencord
+vendor/shelter-plugins/         Dorion's 13 Shelter plugins + SHA256SUMS
+scripts/vendor-shelter-plugins.sh   copies those plugins again (updates)
+scripts/gen-vendored-shelter.py     checks the sha256, generates the embedded fetch interceptor
+scripts/dionysos-build.sh       checked Shelter (sha256) → plugins → binary → CEF
+vencord/build.sh                pinned Vencord + userplugins → ~/.config/dionysos-glass/vencord
+vencord/userplugins/            your Vencord plugins
+themes/dionysos-glass.css       glass theme (source)
+scripts/glass-wallpaper.sh      sharp + frosted picture → final theme in ~/.config
+assets/logo/dionysos.svg        logo; scripts/gen-icons.sh rebuilds src-tauri/icons
+install.sh                      user install
 ```
 
-Au lancement, le binaire Rust démarre CEF (Chromium 146) sur `https://discord.com/app` et injecte,
-avant le code de Discord : l'intercepteur qui sert les plugins Shelter embarqués, Shelter, tes
-réglages Vencord s'il n'y en a pas encore, puis ton `browser.js`. Les CSS de Vencord et du thème
-sont ajoutées ensuite. Vérifié : sur 1 059 requêtes au chargement, aucune vers les hôtes des mods.
+On launch, the Rust binary starts CEF (Chromium 146) on `https://discord.com/app` and injects, before
+Discord's own code: the interceptor that serves the embedded Shelter plugins, Shelter, your Vencord
+settings if there are none yet, then your `browser.js`. Vencord's CSS and the theme come after.
+Checked: out of 1,059 requests while loading, none went to the mods' hosts.
 
-## Limites connues
+## Known limits
 
-- **Pas plus léger que Vesktop** : le moteur reste Chromium (≈ 450 Mo sur disque, ≈ 0,9 Go de mémoire
-  à la page de connexion). Le gain est le contrôle du code, pas le poids.
-- **Bac à sable partiel** : les pages web sont isolées, mais le processus GPU et les processus
-  utilitaires tournent sans seccomp (avertissement Chromium au démarrage). Dorion n'isolait rien.
-- La page de réglages de Dorion contient des liens GitHub (versions, dépôt) : ce sont les seuls
-  appels sortants des plugins Dorion, et seulement si tu ouvres ces pages.
-- Plugin Vencord absent de la version web : **ShikiCodeblocks**. Translate passe par Google
-  (DeepL demanderait du code natif).
-- Fenêtre en XWayland. Bug Dorion ouvert sous Wayland natif sur les touches mortes (#542).
-- **Non encore vérifié** : un vrai appel vocal, le partage d'écran avec le bac à sable actif,
-  pas de captures dans le dépôt (elles montreraient des comptes de tiers).
+- **Not lighter than Vesktop**: the engine is still Chromium (about 450 MB on disk and 0.9 GB of memory
+  on the login page). What you gain is control over the code, not weight.
+- **Partial sandbox**: web pages are isolated, but the GPU process and the utility processes run
+  without seccomp (Chromium warns about it at startup). Dorion isolated nothing.
+- Dorion's settings page has GitHub links (releases, repository): they are the only outgoing calls of
+  Dorion's plugins, and only when you open those pages.
+- Vencord plugin missing from the web build: **ShikiCodeblocks**. Translate uses Google (DeepL would
+  need native code).
+- The window runs under XWayland. Dorion has an open bug about dead keys on native Wayland (#542).
+- **Not checked yet**: a real voice call, and screen sharing with the sandbox on. The screenshots in
+  this repository are blurred (names, avatars, server icons).
 
-## Pourquoi pas webapps-rs (WebKitGTK)
+## Why not webapps-rs (WebKitGTK)
 
-Testé le 2026-12-17, en boucle locale (deux connexions WebRTC dans la même page, pas un vrai appel) :
+Tested on 2026-12-17 with a local loopback (two WebRTC connections in the same page, not a real call):
 
-1. **WebKitGTK 2.54.3** (installé) : pas de WebRTC du tout (`RTCPeerConnection` absent). Arch l'a
-   activé dans la **2.54.5** (14/12/2026, avec librice) ; le miroir Omarchy ne l'a pas encore.
-2. **WebKitGTK 2.54.5** : la liaison audio s'établit (≈ 48 Ko reçus), mais les **transformations de
-   trames** (`RTCRtpScriptTransform`, par où passe le chiffrement DAVE obligatoire chez Discord depuis
-   mars 2026) ne voient **aucune trame**. Témoin : le même script dans Chromium/CEF fait passer les
-   trames des deux côtés. Le vocal Discord ne peut donc pas marcher.
+1. **WebKitGTK 2.54.3**: no WebRTC at all (`RTCPeerConnection` is missing). Arch turned it on in
+   **2.54.5** (2026-12-14, with librice).
+2. **WebKitGTK 2.54.5**: the audio link comes up (about 48 KB received), but **frame transforms**
+   (`RTCRtpScriptTransform`, which Discord's DAVE encryption has gone through since March 2026) see
+   **no frame at all**. Control: the same script in Chromium/CEF passes frames both ways. So Discord
+   voice cannot work.
 
-Le manque est dans le moteur, pas dans webshell : la 2.54 utilise encore le backend WebRTC
-**GStreamer** (`webrtcbin`), qui n'a pas de transformations de trames. Bonne nouvelle : WebKit a
-**supprimé ce backend** le 2026-07-24 (« [GStreamer] Remove the GstWebRTC backend ») et active
-désormais **libwebrtc** (celui de Safari/Chrome, qui a `LibWebRTCRtpSender/ReceiverTransformBackend`)
-dès que `ENABLE_WEB_RTC` est allumé. La prochaine version majeure de WebKitGTK devrait donc lever le
-blocage ; il restera à vérifier le vocal Discord pour de vrai.
-
-Côté webapps-rs, il faudra alors (dans `webshell`) : activer `enable-webrtc` et `enable-media-stream`,
-répondre aux demandes de micro/caméra/partage d'écran (`permission-request`), injecter Vencord au
-démarrage de la page (`UserScript`, `injected-time: start`) et gérer un push-to-talk global (portail
-GlobalShortcuts sous Wayland).
-
-<!-- vitrine:avis:debut -->
-## Avertissement
-
-Client non officiel, sans lien avec Discord Inc. Discord est une marque de son propriétaire. Modifier le client (Vencord, Shelter) enfreint les conditions d'utilisation de Discord : à utiliser à tes risques.
-<!-- vitrine:avis:fin -->
+The gap is in the engine, not in webshell: 2.54 still uses the **GStreamer** WebRTC backend
+(`webrtcbin`), which has no frame transforms. Good news: WebKit **removed that backend** on 2026-07-24
+("[GStreamer] Remove the GstWebRTC backend") and now turns on **libwebrtc** (Safari's and Chrome's,
+which has `LibWebRTCRtpSender/ReceiverTransformBackend`) whenever `ENABLE_WEB_RTC` is on. The next major
+WebKitGTK release should therefore lift the block; Discord voice will still have to be tried for real.
 
 ## Licence
 
-GPL-3.0, comme Dorion (© SpikeHD et contributeurs). Modifications © PIWI10.
+GPL-3.0, like Dorion (© SpikeHD and contributors). Changes © PIWI10.
+
+<!-- vitrine:avis:debut -->
+## Disclaimer
+
+Unofficial client, not affiliated with Discord Inc. Discord is a trademark of its owner. Modifying the client (Vencord, Shelter) breaks Discord's Terms of Service: use it at your own risk.
+<!-- vitrine:avis:fin -->
 
 <!-- vitrine:famille:debut -->
 ---
 
 <p align="center"><sub>
-  <b>Applis Rust</b>, dans la même famille :<br>
+  <b>Rust apps</b>, from the same family:<br>
   <a href="https://github.com/PIWI10/FM-RS">FM-RS</a> ·
   <a href="https://github.com/PIWI10/webapps-rs">webapps-rs</a> ·
   <a href="https://github.com/PIWI10/zapfast-glass">ZapFast Glass</a>
