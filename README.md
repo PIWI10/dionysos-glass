@@ -3,7 +3,7 @@
   <img src="docs/vitrine/logo.png" width="200" alt="Logo de Dionysos Glass">
 </p>
 
-<h1 align="center">Dionysos Glass : Discord en Rust, avec ton Vencord, en verre</h1>
+<h1 align="center">Dionysos Glass : Discord en Rust, avec ton Vencord</h1>
 
 <p align="center"><b>Un client Discord dans une fenêtre Rust, avec le vocal, le partage d'écran et ton propre Vencord compilé en local.</b></p>
 
