@@ -1,0 +1,86 @@
+# Dionysos Glass : installe la dernière version publiée comme un utilisateur (commandes du README),
+# lance l'appli et vérifie de l'intérieur qu'elle marche, sur Ubuntu et Windows.
+name: Smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    name: Ubuntu ${{ matrix.version }}
+    runs-on: ubuntu-${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['22.04', '24.04']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: latest
+
+      - name: Install, exactly as the README says
+        run: curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
+
+      - name: Libraries missing on a bare system
+        run: |
+          ldd ~/.local/opt/dionysos-glass/dionysos-glass | grep "not found" | tee missing-libs.txt || true
+          echo "unprivileged user namespaces restricted by AppArmor: $(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || echo n/a)"
+
+      - name: Desktop libraries and a virtual screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libnss3 libgbm1 libxdo3
+          ldd ~/.local/opt/dionysos-glass/dionysos-glass | grep "not found" || echo "no library missing"
+
+      - name: Run and check
+        env:
+          DORION_DEBUG_PORT: '9222'
+          # Pas de GPU sur la machine de test.
+          DORION_EXTRA_CEF_ARGS: disable-gpu
+        run: |
+          xvfb-run -a -s "-screen 0 1600x1000x24" ~/.local/bin/dionysos-glass > app.log 2>&1 &
+          node .github/smoke/check.mjs 9222 screenshot-ubuntu-${{ matrix.version }}.png
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-ubuntu-${{ matrix.version }}
+          path: |
+            screenshot-*.png
+            missing-libs.txt
+            app.log
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: latest
+
+      - name: Install, exactly as the README says
+        shell: pwsh
+        run: irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex
+
+      - name: Run and check
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:LOCALAPPDATA 'Dionysos Glass\dionysos-glass.exe'
+          if (-not (Test-Path $exe)) {
+            Get-ChildItem $env:LOCALAPPDATA, $env:ProgramFiles -Recurse -Filter dionysos-glass.exe -ErrorAction SilentlyContinue | Select-Object -First 5 FullName
+            throw "dionysos-glass.exe not found where the README says"
+          }
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          Start-Process $exe
+          node .github/smoke/check.mjs 9222 screenshot-windows.png
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-windows
+          path: screenshot-*.png
