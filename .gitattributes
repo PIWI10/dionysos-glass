@@ -1,0 +1,7 @@
+# Dionysos Glass : les fichiers embarqués sont vérifiés octet par octet (SHA256SUMS) :
+# aucune conversion de fin de ligne, même sous Windows.
+vendor/** -text
+# Scripts lancés par bash / Python, y compris sur les runners Windows : toujours en LF.
+*.sh text eol=lf
+*.py text eol=lf
+pins.env text eol=lf
