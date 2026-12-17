@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
-# Compile Dionysos Glass : Shelter épinglé (commit + sha256), binaire Rust, puis CEF à côté.
+# Compile Dionysos Glass depuis les sources : Shelter épinglé (commit + sha256), plugins Shelter
+# embarqués, Vencord embarqué (compilé s'il manque), binaire Rust, puis CEF à côté (Linux).
+#   DIONYSOS_REBUILD_VENCORD=1  recompile Vencord même s'il est déjà là
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-. ./pins.env
 
-shelter=src-tauri/injection/shelter.js
-if ! echo "$SHELTER_SHA256  $shelter" | sha256sum -c --status 2>/dev/null; then
-  echo "→ Shelter $SHELTER_COMMIT"
-  tmp=$(mktemp)
-  curl -fsSL "https://raw.githubusercontent.com/uwu/shelter-builds/$SHELTER_COMMIT/shelter.js" -o "$tmp"
-  echo "$SHELTER_SHA256  $tmp" | sha256sum -c --status || { echo "✗ sha256 de Shelter inattendu" >&2; rm -f "$tmp"; exit 1; }
-  mv "$tmp" "$shelter"
+python3 scripts/fetch-shelter.py
+python3 scripts/gen-vendored-shelter.py
+[ -d node_modules ] || pnpm install --frozen-lockfile
+if [ ! -s src-tauri/injection/vencord/browser.js ] || [ "${DIONYSOS_REBUILD_VENCORD:-0}" = "1" ]; then
+  bash vencord/build.sh
 fi
 
-python3 -I scripts/gen-vendored-shelter.py
-
-[ -d node_modules ] || pnpm install --frozen-lockfile
-ls src-tauri/target/cef/*/cef_linux_x86_64/libcef.so >/dev/null 2>&1 || bash scripts/fetch-cef.sh
-
-pnpm tauri build -c src-tauri/tauri.linux.conf.json --no-bundle
-bash scripts/bundle-cef.sh
-echo "✓ Binaire : src-tauri/target/release/dionysos-glass (CEF dans src-tauri/.cef)"
+case "$(uname -s)" in
+  Linux)
+    ls src-tauri/target/cef/*/cef_linux_x86_64/libcef.so >/dev/null 2>&1 || bash scripts/fetch-cef.sh
+    pnpm tauri build -c src-tauri/tauri.linux.conf.json --no-bundle
+    bash scripts/bundle-cef.sh
+    echo "✓ Binaire : src-tauri/target/release/dionysos-glass (CEF dans src-tauri/.cef)" ;;
+  *)
+    pnpm tauri build --no-bundle
+    echo "✓ Binaire dans src-tauri/target/release/" ;;
+esac

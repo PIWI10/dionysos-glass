@@ -9,6 +9,12 @@
  * (--dg-wall). Les deux variables sont écrites par scripts/glass-wallpaper.sh.
  */
 
+/* Fond par défaut quand aucune image n'est posée (priorité nulle : une image l'emporte toujours). */
+:where(:root) {
+  --dg-wall: radial-gradient(130% 100% at 12% 0%, #4c1d95 0%, #1e1b4b 42%, #0b0f1f 100%);
+  --dg-frost: radial-gradient(130% 100% at 12% 0%, #2e1065 0%, #141233 45%, #080a14 100%);
+}
+
 html {
   --dg-accent: #8b5cf6;
   --dg-accent-strong: #7c3aed;

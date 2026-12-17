@@ -1,53 +1,58 @@
 #!/usr/bin/env bash
-# Installe Dionysos Glass pour l'utilisateur courant, sans toucher à Vesktop ni à un Dorion installé.
+# Installe Dionysos Glass pour l'utilisateur courant (Linux ou macOS), sans toucher à Vesktop.
 #
-#   ./install.sh               compile, installe, compile ton Vencord et importe tes réglages Vesktop
-#   ./install.sh --no-build    réinstalle le dernier binaire compilé
-#   ./install.sh --uninstall   retire l'appli (garde ~/.config/dionysos-glass)
+#   curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
+#
+#   install.sh                 télécharge la dernière version (aucun outil de compilation requis)
+#   install.sh --from-source   compile depuis ce dépôt (Rust, Node + pnpm, git), Linux seulement
+#   install.sh --uninstall     retire l'appli (garde tes réglages)
+#
+# Windows : install.ps1 (PowerShell).
 set -euo pipefail
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
+repo="PIWI10/dionysos-glass"
+mode="${1:-download}"
+
+case "$(uname -s)" in
+  Linux) os=linux ;;
+  Darwin) os=macos ;;
+  *) echo "✗ Système non pris en charge ici : sous Windows, utiliser install.ps1" >&2; exit 1 ;;
+esac
+
+# Linux
 opt="$HOME/.local/opt/dionysos-glass"
 bin="$HOME/.local/bin/dionysos-glass"
 desktop="$HOME/.local/share/applications/dionysos-glass.desktop"
 icon="$HOME/.local/share/icons/hicolor/256x256/apps/dionysos-glass.png"
-conf="${XDG_CONFIG_HOME:-$HOME/.config}/dionysos-glass"
+# macOS
+app="$HOME/Applications/Dionysos Glass.app"
 
-if [ "${1:-}" = "--uninstall" ]; then
-  rm -rf "$opt" "$bin" "$desktop" "$icon"
-  echo "✓ Dionysos Glass retiré (réglages gardés dans $conf)"
-  exit 0
-fi
+uninstall() {
+  if [ "$os" = linux ]; then
+    rm -rf "$opt" "$bin" "$desktop" "$icon"
+  else
+    rm -rf "$app"
+  fi
+  echo "✓ Dionysos Glass retiré (réglages gardés)"
+}
 
-[ "${1:-}" = "--no-build" ] || bash scripts/dionysos-build.sh
+running() {
+  pgrep -x dionysos-glass >/dev/null 2>&1 || pgrep -f "Dionysos Glass.app/" >/dev/null 2>&1
+}
 
-release=src-tauri/target/release
-[ -x "$release/dionysos-glass" ] || { echo "✗ binaire absent : lancer ./install.sh sans --no-build" >&2; exit 1; }
+sha256() {
+  if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
+}
 
-if pgrep -x dionysos-glass >/dev/null; then
-  echo "✗ Dionysos Glass est ouvert : le fermer avant d'installer" >&2
-  exit 1
-fi
-
-rm -rf "$opt.new"
-mkdir -p "$opt.new/injection" "$opt.new/icons"
-cp -a src-tauri/.cef/. "$opt.new/"
-install -m755 "$release/dionysos-glass" "$opt.new/dionysos-glass"
-install -m644 src-tauri/injection/shelter.js "$opt.new/injection/shelter.js"
-install -m644 src-tauri/icons/icon.ico "$opt.new/icons/icon.ico"
-rm -rf "$opt" && mv "$opt.new" "$opt"
-
-mkdir -p "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$icon")" "$conf/themes"
-ln -sfn "$opt/dionysos-glass" "$bin"
-install -m644 src-tauri/icons/icon.png "$icon"
-bash scripts/glass-wallpaper.sh
-
-cat > "$desktop" <<DESK
+write_desktop() {
+  mkdir -p "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$icon")"
+  ln -sfn "$opt/dionysos-glass" "$bin"
+  cat > "$desktop" <<DESK
 [Desktop Entry]
 Type=Application
 Name=Dionysos Glass
 GenericName=Discord
-Comment=Client Discord en Rust (fork de Dorion) avec ton Vencord
+Comment=Discord in Rust with your own Vencord
 Exec=$bin %U
 Icon=dionysos-glass
 Terminal=false
@@ -55,9 +60,86 @@ Categories=Network;InstantMessaging;
 MimeType=x-scheme-handler/discord;
 StartupWMClass=dionysos-glass
 DESK
+}
 
-if [ ! -f "$conf/vencord/browser.js" ] || [ "${DIONYSOS_REBUILD_VENCORD:-0}" = "1" ]; then
-  bash vencord/build.sh --import-vesktop
+tmp=""
+cleanup() { [ -n "$tmp" ] && rm -rf "$tmp"; return 0; }
+trap cleanup EXIT
+
+download() {
+  local arch asset url expected
+  arch="$(uname -m)"
+  case "$os-$arch" in
+    linux-x86_64) asset="dionysos-glass-linux-x86_64.tar.gz" ;;
+    macos-arm64) asset="dionysos-glass-macos-arm64.dmg" ;;
+    *) echo "✗ Pas de version précompilée pour $os-$arch : essayer --from-source" >&2; exit 1 ;;
+  esac
+  tmp="$(mktemp -d)"
+  url="https://github.com/$repo/releases/latest/download"
+  echo "→ $asset"
+  curl -fL --progress-bar "$url/$asset" -o "$tmp/$asset"
+  curl -fsSL "$url/SHA256SUMS" -o "$tmp/SHA256SUMS"
+  expected="$(grep " $asset\$" "$tmp/SHA256SUMS" | cut -d' ' -f1)"
+  if [ -z "$expected" ] || [ "$(sha256 "$tmp/$asset")" != "$expected" ]; then
+    echo "✗ Somme SHA-256 incorrecte pour $asset : rien n'est installé" >&2
+    exit 1
+  fi
+
+  if [ "$os" = linux ]; then
+    tar -xzf "$tmp/$asset" -C "$tmp"
+    rm -rf "$opt.new"
+    mkdir -p "$(dirname "$opt")"
+    mv "$tmp/dionysos-glass" "$opt.new"
+    rm -rf "$opt" && mv "$opt.new" "$opt"
+    write_desktop
+    install -m644 "$opt/dionysos-glass.png" "$icon"
+    command -v update-desktop-database >/dev/null && update-desktop-database -q "$(dirname "$desktop")" || true
+    echo "✓ Installé : commande dionysos-glass, lanceur « Dionysos Glass »"
+  else
+    local mnt
+    mnt="$(mktemp -d)"
+    hdiutil attach -nobrowse -quiet -mountpoint "$mnt" "$tmp/$asset"
+    mkdir -p "$HOME/Applications"
+    rm -rf "$app"
+    cp -R "$mnt/Dionysos Glass.app" "$app"
+    hdiutil detach -quiet "$mnt"
+    # Build non signé : on retire la quarantaine posée par le téléchargement.
+    xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
+    echo "✓ Installé : $app"
+  fi
+}
+
+from_source() {
+  [ "$os" = linux ] || { echo "✗ --from-source n'est prévu que sous Linux" >&2; exit 1; }
+  local here
+  here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" && pwd)"
+  [ -f "$here/scripts/dionysos-build.sh" ] || { echo "✗ --from-source se lance depuis un clone du dépôt" >&2; exit 1; }
+  cd "$here"
+  bash scripts/dionysos-build.sh
+  rm -rf "$opt.new"
+  mkdir -p "$opt.new"
+  cp -a src-tauri/.cef/. "$opt.new/"
+  install -m755 src-tauri/target/release/dionysos-glass "$opt.new/dionysos-glass"
+  install -m644 src-tauri/icons/icon.png "$opt.new/dionysos-glass.png"
+  rm -rf "$opt" && mv "$opt.new" "$opt"
+  write_desktop
+  install -m644 "$opt/dionysos-glass.png" "$icon"
+  echo "✓ Installé depuis les sources : commande dionysos-glass, lanceur « Dionysos Glass »"
+}
+
+case "$mode" in
+  --uninstall) uninstall; exit 0 ;;
+esac
+
+if running; then
+  echo "✗ Dionysos Glass est ouvert : le fermer avant d'installer" >&2
+  exit 1
 fi
 
-echo "✓ Installé : $bin (lanceur « Dionysos Glass »)"
+case "$mode" in
+  download) download ;;
+  --from-source) from_source ;;
+  *) echo "Usage : install.sh [--from-source | --uninstall]" >&2; exit 1 ;;
+esac
+
+echo "  Image de fond du thème : dionysos-glass --wallpaper <image>   (none = dégradé)"

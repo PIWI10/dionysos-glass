@@ -1,0 +1,133 @@
+# Dionysos Glass : builds Linux, Windows et macOS, puis release sur un tag glass-*.
+# Lancé à la main (workflow_dispatch) : construit seulement, artefacts téléchargeables.
+name: Glass release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'glass-*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: glass-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: 0
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - name: windows-x64
+            platform: windows-latest
+            target: x86_64-pc-windows-msvc
+          - name: macos-arm64
+            platform: macos-latest
+            target: aarch64-apple-darwin
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: ./.github/actions/setup-build
+        with:
+          target: ${{ matrix.target }}
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Pinned Shelter and embedded Shelter plugins
+        shell: bash
+        run: |
+          python scripts/fetch-shelter.py
+          python scripts/gen-vendored-shelter.py
+
+      - name: Build the embedded Vencord (pinned + userplugins)
+        shell: bash
+        run: bash vencord/build.sh
+
+      - name: (Linux) Compile and package
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          RUSTFLAGS: -Awarnings -C link-arg=-Wl,--disable-new-dtags -C link-arg=-Wl,-rpath,$ORIGIN -C link-arg=-Wl,-rpath,$ORIGIN/../lib/dionysos-glass
+        run: |
+          pnpm tauri build -c src-tauri/tauri.linux.conf.json --no-bundle --target ${{ matrix.target }}
+          bash scripts/bundle-cef.sh
+          pkg=dist/dionysos-glass
+          mkdir -p "$pkg"
+          cp -a src-tauri/.cef/. "$pkg/"
+          cp src-tauri/target/${{ matrix.target }}/release/dionysos-glass "$pkg/"
+          cp src-tauri/icons/icon.png "$pkg/dionysos-glass.png"
+          tar -C dist -czf dionysos-glass-${{ matrix.name }}.tar.gz dionysos-glass
+
+      - name: (Windows) Compile and package
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          RUSTFLAGS: -Awarnings
+        run: |
+          pnpm tauri build --bundles nsis --target ${{ matrix.target }}
+          cp src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*-setup.exe dionysos-glass-${{ matrix.name }}-setup.exe
+
+      - name: (macOS) Compile and package
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          RUSTFLAGS: -Awarnings
+        run: |
+          pnpm tauri build --bundles dmg --target ${{ matrix.target }}
+          cp src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg dionysos-glass-${{ matrix.name }}.dmg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dionysos-glass-${{ matrix.name }}
+          path: |
+            dionysos-glass-${{ matrix.name }}.tar.gz
+            dionysos-glass-${{ matrix.name }}-setup.exe
+            dionysos-glass-${{ matrix.name }}.dmg
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/glass-')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd artifacts
+          sha256sum dionysos-glass-* > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          gh release create "$tag" artifacts/* \
+            --title "Dionysos Glass ${tag#glass-}" \
+            --notes-file .github/release-notes.md \
+            --verify-tag

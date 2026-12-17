@@ -56,6 +56,7 @@ fn data_dir() -> std::path::PathBuf {
 mod args;
 mod config;
 mod functionality;
+mod glass;
 mod gpu;
 mod injection;
 #[cfg(target_os = "linux")]
@@ -144,6 +145,20 @@ fn main() {
 
   // Ensure config is created
   Config::init();
+
+  // Dionysos Glass : `--wallpaper <image|none>` régénère le thème et sort ; sinon le thème
+  // par défaut est écrit au premier lancement (jamais écrasé ensuite).
+  if let Some(picture) = args::get_wallpaper() {
+    match glass::set_wallpaper(&picture) {
+      Ok(path) => println!("Theme written: {}", path.display()),
+      Err(e) => {
+        eprintln!("{e}");
+        std::process::exit(1);
+      }
+    }
+    return;
+  }
+  glass::ensure_theme();
 
   // Also init logging
   logger::init(true);

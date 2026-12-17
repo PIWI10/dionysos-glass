@@ -36,8 +36,7 @@
     "resources": [
       "injection/shelter.js",
       "icons/icon*.ico",
-      "extension/*",
-      "updater*"
+      "extension/*"
     ],
     "shortDescription": "",
     "linux": {

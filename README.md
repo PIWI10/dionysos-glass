@@ -5,26 +5,26 @@
 
 <h1 align="center">Dionysos Glass: Discord in Rust, with your own Vencord</h1>
 
-<p align="center"><b>A Discord client in a Rust window, with voice, screen sharing and your own Vencord, built locally.</b></p>
+<p align="center"><b>A Discord client in a Rust window, with voice, screen sharing and your own Vencord built in.</b></p>
 
 <p align="center">
-  A fork of <a href="https://github.com/SpikeHD/Dorion">Dorion</a> 7.1: Chromium 146 through CEF, no code downloaded at launch, sandbox back on.<br>
-  A frosted glass theme over the picture of your choice, with nothing blurred live. Installed with one command.
+  A fork of <a href="https://github.com/SpikeHD/Dorion">Dorion</a> 7.1: no code downloaded at launch, Vencord and Shelter pinned, Chromium sandbox back on (Linux).<br>
+  A frosted glass theme over the picture of your choice. Linux, Windows and macOS, installed with one command, nothing to build.
 </p>
 
 <p align="center">
-  <img src="docs/vitrine/badge-1.png" height="24" alt="Rust: Tauri + CEF 146">
-  <img src="docs/vitrine/badge-2.png" height="24" alt="fork of: SpikeHD/Dorion">
-  <img src="docs/vitrine/badge-3.png" height="24" alt="Vencord: built locally">
+  <img src="docs/vitrine/badge-1.png" height="24" alt="Rust: Tauri 2">
+  <img src="docs/vitrine/badge-2.png" height="24" alt="Linux · Windows · macOS: one-command install">
+  <img src="docs/vitrine/badge-3.png" height="24" alt="Vencord: built in">
   <img src="docs/vitrine/badge-4.png" height="24" alt="licence: GPL-3.0">
 </p>
 
 <p align="center">
   <a href="#why-this-fork">Why this fork</a> ·
+  <a href="#platforms">Platforms</a> ·
   <a href="#features">Features</a> ·
   <a href="#install">Install</a> ·
   <a href="#usage">Usage</a> ·
-  <a href="#architecture">Architecture</a> ·
   <a href="#known-limits">Known limits</a>
 </p>
 
@@ -41,7 +41,7 @@
 
 > 🇫🇷 [Version française](README.fr.md)
 
-A Discord client **in Rust** for Linux, with **your own Vencord** built locally and a glass theme.
+A Discord client **in Rust** for Linux, Windows and macOS, with **your own Vencord** and a glass theme.
 It is a fork of [Dorion](https://github.com/SpikeHD/Dorion) 7.1.0 (Tauri + CEF/Chromium 146),
 under the same GPL-3.0 licence.
 
@@ -51,7 +51,7 @@ under the same GPL-3.0 licence.
   <img src="docs/demo.gif" width="760" alt="Dionysos Glass with three backgrounds: the frosted glass columns take the colour of the picture">
 </p>
 
-<sub>Real captures of the app, one per background picture (`scripts/glass-wallpaper.sh`). Names, avatars and server icons are blurred.</sub>
+<sub>Real captures of the app, one per background picture (`dionysos-glass --wallpaper`). Names, avatars and server icons are blurred.</sub>
 
 <table>
   <tr>
@@ -82,68 +82,96 @@ Chromium's sandbox off. Dionysos Glass fixes that:
 | WebRTC policy | default | public **and** private interfaces (for Tailscale; not yet checked on a call) |
 | Updates | notifies about new Dorion releases (optional auto-install) | off (manual rebase) |
 | Theme | none | `dionysos-glass.css` on by default |
-| Folders | `~/.config/dorion`… | `~/.config/dionysos-glass`… (lives next to Dorion and Vesktop) |
+| Folders | `~/.config/dorion`… | `dionysos-glass` folders (lives next to Dorion and Vesktop) |
+| Install | packages, or build from source | **one command** (prebuilt), or build from source |
+
+The sandbox and WebRTC rows are about Linux, where Dorion (and so Dionysos Glass) bundles CEF.
+On Windows and macOS the app uses the system webview (WebView2, WebKit), as Dorion does.
+
+## Platforms
+
+| System | Engine | Package | State |
+|---|---|---|---|
+| Linux x86_64 | CEF (Chromium 146), bundled | `tar.gz`, installed by `install.sh` | tried by the author |
+| Windows 10/11 x64 | WebView2 (Edge) | NSIS installer, `install.ps1` | built by CI, **not tried yet** |
+| macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | built by CI, **not tried yet** |
+
+Windows and macOS builds are not signed: expect a SmartScreen warning (Windows) and a Gatekeeper
+warning (macOS; `install.sh` removes the download quarantine for you).
 
 ## Features
 
 - The whole of Discord in a native window: voice, video, screen sharing, DAVE end-to-end encryption
-  (checked: `RTCPeerConnection`, `RTCRtpScriptTransform` and `getDisplayMedia` are there).
-- **Your own Vencord**: 181 plugins plus yours (`vencord/userplugins/`), plugin settings imported from
-  Vesktop. Your Vesktop themes (ClearVision…) and quickCss are copied into the themes folder and can be
-  turned on in Dorion's settings (web Vencord does not read theme files).
+  (checked on Linux: `RTCPeerConnection`, `RTCRtpScriptTransform` and `getDisplayMedia` are there).
+- **Vencord built in**: a pinned Vencord with 181 plugins plus yours (`vencord/userplugins/`), compiled
+  into the app. On first launch your Vencord plugin settings are picked up from **Vesktop** or
+  **Vencord Desktop** if you have one of them, on any system.
 - Dorion's features are kept: settings, title bar, global push-to-talk, tray icon, notifications,
   Rich Presence (rsRPC), multiple profiles, Dorion themes and plugins.
 - **Dionysos Glass** theme: your background picture, sharp in the middle; **frosted glass** columns (a
   blurred copy of the same picture, aligned underneath); glass menus; violet accent; underlined PinDMs
-  categories. Nothing is blurred live: both pictures are prepared once and embedded in the CSS.
+  categories. Nothing is blurred live: `dionysos-glass --wallpaper <picture>` prepares both pictures once
+  (in Rust, on every system) and embeds them in the CSS. Without a picture: a violet night gradient.
 - Its own logo (`assets/logo/dionysos.svg`), a bunch of glass grapes; `scripts/gen-icons.sh` makes
   every icon from it (app, window, tray, "unread" dot).
 
 ## Install
 
-You need Rust (1.96 or newer), Node with pnpm, `curl` and `git`.
+**Linux and macOS** — nothing to build, no Rust, Node or ImageMagick:
 
 ```bash
-./install.sh               # builds, installs into ~/.local/opt, builds your Vencord, imports Vesktop
-./install.sh --no-build    # reinstalls the last build
-./install.sh --uninstall   # removes the app (keeps ~/.config/dionysos-glass)
+curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
 ```
 
-You get a `dionysos-glass` command and a "Dionysos Glass" launcher that handles `discord://` links.
-Vesktop is left alone.
+**Windows** — in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex
+```
+
+Both download the latest [release](https://github.com/PIWI10/dionysos-glass/releases/latest), check it
+against `SHA256SUMS` and install it for your user only. On Linux you get a `dionysos-glass` command and a
+"Dionysos Glass" launcher that handles `discord://` links; on macOS, `~/Applications/Dionysos Glass.app`;
+on Windows, a Start menu entry. Vesktop is left alone.
+
+```bash
+bash install.sh --uninstall     # Linux / macOS: removes the app, keeps your settings
+bash install.sh --from-source   # Linux: builds from a clone (Rust 1.96+, Node + pnpm, git)
+```
 
 ## Usage
 
-- **Add a Vencord plugin**: create `vencord/userplugins/<name>/index.ts`, run `vencord/build.sh` and
-  restart the app. The `dionysosGlass` witness plugin shows the shape.
-- **Import Vesktop's settings again**: delete `~/.config/dionysos-glass/vencord/settings.json`, then run
-  `vencord/build.sh --import-vesktop` (applied on the next launch if Vencord has not saved anything in
-  the app yet). Vesktop's themes and quickCss go to `~/.config/dionysos-glass/themes/`.
-- **Background picture**: `scripts/glass-wallpaper.sh <picture or https://…>` (or `omarchy` for your
-  current Omarchy wallpaper), then Ctrl+R in the app. Default: ClearVision's "sapphire" picture.
-  Transparency: the `--dg-shade` (veil over the middle) and `--dg-frost-tint` (glass of the columns)
-  variables at the top of `themes/dionysos-glass.css`, then run the script again.
-- **Theme**: generated into `~/.config/dionysos-glass/themes/dionysos-glass.css` from
-  `themes/dionysos-glass.css`; can be turned off in Dorion's settings.
-- **Troubleshooting**:
+- **Background picture**: `dionysos-glass --wallpaper <picture>` (any JPEG, PNG or WebP), then Ctrl+R in
+  the app; `--wallpaper none` goes back to the gradient. On Windows the command is
+  `"Dionysos Glass.exe" --wallpaper <picture>`; on macOS,
+  `"~/Applications/Dionysos Glass.app/Contents/MacOS/dionysos-glass" --wallpaper <picture>`. Transparency: the `--dg-shade` (veil over the middle) and
+  `--dg-frost-tint` (glass of the columns) variables at the top of `themes/dionysos-glass.css`.
+- **Add a Vencord plugin** (needs a clone, git, Node and pnpm): create `vencord/userplugins/<name>/index.ts`,
+  then `vencord/build.sh --install` and restart the app. Your build takes precedence over the one inside
+  the app. The `dionysosGlass` witness plugin shows the shape.
+- **Theme**: written on first launch into the app's themes folder (`~/.config/dionysos-glass/themes` on
+  Linux); it is never overwritten after that, and can be turned off in Dorion's settings.
+- **Troubleshooting** (Linux):
   - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` turns Chromium's sandbox off;
   - `DORION_DEBUG_PORT=9334 dionysos-glass` opens Chromium's dev tools port (CDP);
   - `DORION_EXTRA_CEF_ARGS="name=value;…"` adds Chromium switches.
 
 ## Updating
 
+- **Releases**: push a `glass-<version>` tag; [the workflow](.github/workflows/glass-release.yml) builds
+  Linux, Windows and macOS and publishes the release with its `SHA256SUMS`.
 - **Vencord / Shelter**: change the commit (and the sha256 for Shelter) in [`pins.env`](pins.env), read
-  the upstream diff, then `DIONYSOS_REBUILD_VENCORD=1 ./install.sh`.
-- **Dorion's Shelter plugins**: `scripts/vendor-shelter-plugins.sh`, read `git diff vendor/`, commit,
-  then `./install.sh`.
+  the upstream diff, then build (`DIONYSOS_REBUILD_VENCORD=1 bash install.sh --from-source` locally).
+- **Dorion's Shelter plugins**: `scripts/vendor-shelter-plugins.sh`, read `git diff vendor/`, commit.
 - **Dorion**: `git fetch upstream --tags`, then `git rebase <new tag>` on the `glass` branch (always
-  the **tag**, never the "Release" commit), then `./install.sh`.
+  the **tag**, never the "Release" commit).
 
 ## Architecture
 
 ```
 src-tauri/                      Rust (Tauri 2 + tauri-runtime-cef), Dorion's code
-  src/injection/client_mod.rs   embedded Shelter + plugins, local Vencord, settings      [changed]
+  src/injection/client_mod.rs   embedded Shelter, plugins and Vencord; settings import  [changed]
+  src/glass.rs                  glass theme: first-run default, --wallpaper (image crate) [new]
   src/main.rs                   CEF switches: sandbox, WebRTC policy                    [changed]
   src/release.rs                auto-update turned off                                  [changed]
   src/util/paths.rs             APP_DIR = dionysos-glass                                [changed]
@@ -152,19 +180,20 @@ pins.env                        pinned versions of Shelter and Vencord
 vendor/shelter-plugins/         Dorion's 13 Shelter plugins + SHA256SUMS
 scripts/vendor-shelter-plugins.sh   copies those plugins again (updates)
 scripts/gen-vendored-shelter.py     checks the sha256, generates the embedded fetch interceptor
-scripts/dionysos-build.sh       checked Shelter (sha256) → plugins → binary → CEF
-vencord/build.sh                pinned Vencord + userplugins → ~/.config/dionysos-glass/vencord
+scripts/fetch-shelter.py        pinned Shelter, sha256 checked (Python, any system)
+scripts/dionysos-build.sh       Shelter → plugins → Vencord → binary → CEF (build from source)
+vencord/build.sh                pinned Vencord + userplugins → embedded (--install: your own build)
 vencord/userplugins/            your Vencord plugins
 themes/dionysos-glass.css       glass theme (source)
-scripts/glass-wallpaper.sh      sharp + frosted picture → final theme in ~/.config
 assets/logo/dionysos.svg        logo; scripts/gen-icons.sh rebuilds src-tauri/icons
-install.sh                      user install
+install.sh / install.ps1        one-command install (Linux, macOS / Windows)
+.github/workflows/glass-release.yml   builds the three systems, release on glass-* tags
 ```
 
-On launch, the Rust binary starts CEF (Chromium 146) on `https://discord.com/app` and injects, before
+On launch, the Rust binary opens `https://discord.com/app` (CEF on Linux, the system webview elsewhere) and injects, before
 Discord's own code: the interceptor that serves the embedded Shelter plugins, Shelter, your Vencord
 settings if there are none yet, then your `browser.js`. Vencord's CSS and the theme come after.
-Checked: out of 1,059 requests while loading, none went to the mods' hosts.
+Checked on Linux: out of 1,059 requests while loading, none went to the mods' hosts.
 
 ## Known limits
 
@@ -177,8 +206,8 @@ Checked: out of 1,059 requests while loading, none went to the mods' hosts.
 - Vencord plugin missing from the web build: **ShikiCodeblocks**. Translate uses Google (DeepL would
   need native code).
 - The window runs under XWayland. Dorion has an open bug about dead keys on native Wayland (#542).
-- **Not checked yet**: a real voice call, and screen sharing with the sandbox on. The screenshots in
-  this repository are blurred (names, avatars, server icons).
+- **Not checked yet**: a real voice call, screen sharing with the sandbox on, and the Windows and macOS
+  builds on real machines. The screenshots in this repository are blurred (names, avatars, server icons).
 
 ## Why not webapps-rs (WebKitGTK)
 

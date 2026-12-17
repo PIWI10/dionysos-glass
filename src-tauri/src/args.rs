@@ -33,6 +33,12 @@ pub struct Args {
     meta = "PROFILE"
   )]
   pub profile: Option<String>,
+
+  #[options(
+    help = "Dionysos Glass: set the glass theme's background picture (a file, or \"none\"), then exit",
+    meta = "PICTURE"
+  )]
+  pub wallpaper: Option<String>,
 }
 
 impl Args {
@@ -84,4 +90,9 @@ pub fn get_webview_args() -> String {
 
 pub fn get_profile() -> Option<String> {
   PARSED_ARGS.profile.clone()
+}
+
+/// Dionysos Glass : image de fond demandée par `--wallpaper`.
+pub fn get_wallpaper() -> Option<String> {
+  PARSED_ARGS.wallpaper.clone()
 }
