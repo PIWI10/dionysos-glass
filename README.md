@@ -63,6 +63,8 @@ Vesktop n'est pas touché.
   enregistré dans l'appli). Thèmes et quickCss de Vesktop vont dans `~/.config/dionysos-glass/themes/`.
 - **Image de fond** : `scripts/glass-wallpaper.sh <image ou https://…>` (ou `omarchy` pour ton fond
   d'écran actuel), puis Ctrl+R dans l'appli. Par défaut : l'image « sapphire » de ClearVision.
+  Transparence : variables `--dg-shade` (voile du centre) et `--dg-frost-tint` (verre des colonnes)
+  en tête de `themes/dionysos-glass.css`, puis relancer le script.
 - **Thème** : généré dans `~/.config/dionysos-glass/themes/dionysos-glass.css` à partir de
   `themes/dionysos-glass.css` ; activable dans les réglages Dorion.
 - **Dépannage** :

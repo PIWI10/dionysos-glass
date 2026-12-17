@@ -13,9 +13,9 @@ html {
   --dg-accent: #8b5cf6;
   --dg-accent-strong: #7c3aed;
   --dg-accent-soft: rgba(139, 92, 246, 0.22);
-  --dg-shade: rgba(6, 6, 12, 0.56);           /* voile sur l'image nette (zone centrale) */
-  --dg-frost-tint: rgba(14, 13, 22, 0.42);    /* teinte du verre des colonnes */
-  --dg-float-tint: rgba(16, 15, 24, 0.78);    /* menus, fenêtres, infobulles */
+  --dg-shade: rgba(6, 6, 12, 0.34);           /* voile sur l'image nette (zone centrale) */
+  --dg-frost-tint: rgba(14, 13, 22, 0.34);    /* teinte du verre des colonnes */
+  --dg-float-tint: rgba(16, 15, 24, 0.66);    /* menus, fenêtres, infobulles */
   --dg-line: rgba(255, 255, 255, 0.10);
   --dg-line-strong: rgba(255, 255, 255, 0.18);
   --dg-hi: rgba(255, 255, 255, 0.07);         /* reflet du haut des panneaux */
@@ -28,6 +28,16 @@ html {
     linear-gradient(var(--dg-shade), var(--dg-shade)),
     var(--dg-wall, none) center / cover fixed,
     #0c0b10 !important;
+}
+
+/* Image plus visible : une ombre légère garde le texte lisible sur les zones claires. */
+#app-mount {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+[class*="sidebar_"]:not([class*="sidebarList"]),
+[class*="nowPlayingColumn_"],
+[class*="membersWrap_"] {
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
 body,
