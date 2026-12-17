@@ -33,7 +33,8 @@ jobs:
       - name: Desktop libraries and a virtual screen
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libnss3 libgbm1 libxdo3
+          # libxkbcommon-x11-0 : chargée à la volée par winit (ldd ne la voit pas) ; présente sur un Ubuntu de bureau.
+          sudo apt-get install -y xvfb libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libnss3 libgbm1 libxdo3 libxkbcommon-x11-0
           ldd ~/.local/opt/dionysos-glass/dionysos-glass | grep "not found" || echo "no library missing"
 
       - name: Run and check
@@ -76,11 +77,25 @@ jobs:
             throw "dionysos-glass.exe not found where the README says"
           }
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
-          Start-Process $exe
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 25
+          "process alive: $(-not $p.HasExited) (exit code: $($p.ExitCode))"
+          Get-Process dionysos-glass, msedgewebview2 -ErrorAction SilentlyContinue | Select-Object Name, Id | Format-Table | Out-String
+          netstat -ano | Select-String ':9222'
+          try { (Invoke-WebRequest http://127.0.0.1:9222/json -UseBasicParsing).Content } catch { "CDP: $_" }
           node .github/smoke/check.mjs 9222 screenshot-windows.png
+
+      - name: Collect the app log
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem $env:APPDATA\dionysos-glass -Recurse -ErrorAction SilentlyContinue | Select-Object FullName | Format-Table | Out-String
+          Copy-Item "$env:APPDATA\dionysos-glass\logs\latest.log" app.log -ErrorAction SilentlyContinue
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-windows
-          path: screenshot-*.png
+          path: |
+            screenshot-*.png
+            app.log
