@@ -181,6 +181,10 @@ sont ajoutées ensuite. Vérifié sous Linux : sur 1 059 requêtes au chargement
   appels sortants des plugins Dorion, et seulement si tu ouvres ces pages.
 - Plugin Vencord absent de la version web : **ShikiCodeblocks**. Translate passe par Google
   (DeepL demanderait du code natif).
+- **Vidéo sous Linux** : le CEF de Linux n'encode pas H264 alors que le client web de Discord le propose en
+  premier : caméra et partage d'écran n'arrivaient chez personne. Dionysos Glass retire H264 des codecs
+  annoncés au serveur vocal quand le moteur ne l'encode pas : le serveur prend VP8. Corrigé en 7.1.0-r3 ;
+  pas encore confirmé sur un vrai appel.
 - Fenêtre en XWayland. Bug Dorion ouvert sous Wayland natif sur les touches mortes (#542).
 - **Non encore vérifié** : un vrai appel vocal, le partage d'écran avec le bac à sable actif, et les
   versions Windows et macOS sur de vraies machines.

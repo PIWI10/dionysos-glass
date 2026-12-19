@@ -214,6 +214,9 @@ Checked on Linux: out of 1,059 requests while loading, none went to the mods' ho
   Dorion's plugins, and only when you open those pages.
 - Vencord plugin missing from the web build: **ShikiCodeblocks**. Translate uses Google (DeepL would
   need native code).
+- **Video on Linux**: Linux CEF cannot encode H264 while Discord's web client offers H264 first, so camera
+  and screen share reached nobody. Dionysos Glass removes H264 from the codecs offered to the voice server
+  when the engine cannot encode it: the server picks VP8. Fixed in 7.1.0-r3; not yet confirmed on a real call.
 - The window runs under XWayland. Dorion has an open bug about dead keys on native Wayland (#542).
 - **Not checked yet**: a real voice call, screen sharing with the sandbox on, and the Windows and macOS
   builds on real machines. The screenshots in this repository are blurred (names, avatars, server icons).

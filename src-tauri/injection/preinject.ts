@@ -5,6 +5,7 @@ import { waitForElmEx } from './shared/wait_elm'
 import { configureDisplayMedia } from './shared/display_media'
 import { focusGuard } from './shared/focus_guard'
 import { sdpCodecRewrite } from './shared/sdp_codec'
+import { voiceCodecsWithoutH264 } from './shared/voice_codecs'
 
 // Let's expose some stuff for use in plugins and such
 window.Dorion = {
@@ -55,6 +56,8 @@ window.Dorion = {
   if (platform === 'linux') {
     focusGuard()
     sdpCodecRewrite()
+    // Dionysos Glass : sans H264 dans le moteur, le serveur vocal doit choisir VP8.
+    voiceCodecsWithoutH264()
   }
 
   const { invoke } = window.__TAURI__.core
