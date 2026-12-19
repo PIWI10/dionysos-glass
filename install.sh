@@ -72,6 +72,36 @@ sha256() {
   if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
 
+# Cinnamon ne surveille pas ~/.local/share/applications s'il n'existait pas à l'ouverture de la
+# session : le tout premier lanceur personnel d'un compte n'apparaît qu'après un rechargement.
+apps_dir_was_missing=false
+[ -d "$(dirname "$desktop")" ] || apps_dir_was_missing=true
+
+refresh_menus() {
+  # KDE : reconstruit son cache de lanceurs.
+  for k in kbuildsycoca6 kbuildsycoca5; do
+    command -v "$k" >/dev/null && { "$k" >/dev/null 2>&1 || true; break; }
+  done
+  case "${XDG_CURRENT_DESKTOP:-}" in *Cinnamon*) ;; *) return 0 ;; esac
+  "$apps_dir_was_missing" || return 0
+  echo "• Cinnamon ne verra ce lanceur qu'après un rechargement (premier lanceur personnel de ce compte)."
+  local answer=n
+  if [ -r /dev/tty ] && { exec 3</dev/tty; } 2>/dev/null; then
+    printf "  Recharger Cinnamon maintenant ? Les fenêtres restent ouvertes. [O/n] " >/dev/tty
+    read -r answer <&3 || answer=n
+    exec 3<&-
+    answer="${answer:-o}"
+  fi
+  case "$answer" in
+    [oOyY]*)
+      if dbus-send --session --type=method_call --dest=org.Cinnamon /org/Cinnamon org.Cinnamon.RestartCinnamon boolean:false 2>/dev/null; then
+        echo "✓ Cinnamon rechargé : « Dionysos Glass » est dans le menu (Internet)"
+        return 0
+      fi ;;
+  esac
+  echo "  Pour le faire apparaître : Ctrl+Alt+Échap (recharge Cinnamon), ou se déconnecter puis se reconnecter."
+}
+
 write_desktop() {
   mkdir -p "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$icon")"
   ln -sfn "$opt/dionysos-glass" "$bin"
@@ -85,6 +115,7 @@ Exec=$bin %U
 Icon=dionysos-glass
 Terminal=false
 Categories=Network;InstantMessaging;
+Keywords=Discord;Vencord;Chat;Voice;
 MimeType=x-scheme-handler/discord;
 StartupWMClass=dionysos-glass
 DESK
@@ -125,6 +156,7 @@ download() {
     command -v update-desktop-database >/dev/null && update-desktop-database -q "$(dirname "$desktop")" || true
     apparmor_profile
     echo "✓ Installé : commande dionysos-glass, lanceur « Dionysos Glass »"
+    refresh_menus
   else
     local mnt
     mnt="$(mktemp -d)"
@@ -156,6 +188,7 @@ from_source() {
   install -m644 "$opt/dionysos-glass.png" "$icon"
   apparmor_profile
   echo "✓ Installé depuis les sources : commande dionysos-glass, lanceur « Dionysos Glass »"
+  refresh_menus
 }
 
 case "$mode" in

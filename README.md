@@ -101,7 +101,9 @@ below on fresh GitHub machines, starts it and checks it (Discord page, Shelter, 
 Ubuntu; page and Shelter plugins on Windows). On **Ubuntu 23.10 and newer**, `install.sh` asks for `sudo`
 once to install an AppArmor profile that lets Chromium's sandbox run (as Chrome or VS Code do); without it
 the app still starts, without the sandbox. A minimal Ubuntu (no desktop) also needs
-`libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxkbcommon-x11-0`.
+`libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxkbcommon-x11-0`. On **Linux Mint (Cinnamon)**, the
+menu does not watch `~/.local/share/applications` if it did not exist when the session started: for an
+account's very first personal launcher, `install.sh` offers to reload Cinnamon (Ctrl+Alt+Esc does the same).
 
 Windows and macOS builds are not signed: expect a SmartScreen warning (Windows) and a Gatekeeper
 warning (macOS; `install.sh` removes the download quarantine for you).

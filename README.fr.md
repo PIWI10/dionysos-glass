@@ -66,7 +66,10 @@ ci-dessous sur des machines GitHub neuves, la lance et la vérifie (page Discord
 WebRTC sous Ubuntu ; page et plugins Shelter sous Windows). Sous **Ubuntu 23.10 et plus**, `install.sh`
 demande `sudo` une fois pour poser un profil AppArmor qui laisse tourner le bac à sable de Chromium (comme
 Chrome ou VS Code) ; sans lui, l'appli démarre quand même, sans bac à sable. Un Ubuntu minimal (sans bureau)
-demande aussi `libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxkbcommon-x11-0`.
+demande aussi `libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxkbcommon-x11-0`. Sous **Linux Mint
+(Cinnamon)**, le menu ne surveille pas `~/.local/share/applications` s'il n'existait pas à l'ouverture de la
+session : pour le tout premier lanceur personnel d'un compte, `install.sh` propose de recharger Cinnamon
+(Ctrl+Alt+Échap fait pareil).
 
 Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (Windows) et Gatekeeper
 (macOS ; `install.sh` retire pour toi la quarantaine du téléchargement).
