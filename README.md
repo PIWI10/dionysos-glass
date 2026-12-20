@@ -79,7 +79,7 @@ Chromium's sandbox off. Dionysos Glass fixes that:
 | Shelter | downloaded on every launch | embedded at build time, **commit + sha256 pinned** |
 | Dorion's 13 Shelter plugins | downloaded on every launch (spikehd.dev, yellowsink.github.io) | **copied into `vendor/`**, sha256 checked, served locally; any other download from those hosts is refused |
 | Chromium sandbox | off (`--no-sandbox`) | **on for web pages** (namespaces + seccomp, `chrome://sandbox`: "adequately sandboxed") |
-| WebRTC policy | default | public **and** private interfaces (for Tailscale; not yet checked on a call) |
+| WebRTC network (Linux) | all interfaces: a Tailscale interface blocks calls on « DTLS connecting » | **default-route interfaces only**, written as a CEF profile preference (CEF ignores the command-line switch) |
 | Updates | notifies about new Dorion releases (optional auto-install) | off (manual rebase) |
 | Theme | none | `dionysos-glass.css` on by default |
 | Folders | `~/.config/dorion`… | `dionysos-glass` folders (lives next to Dorion and Vesktop) |
@@ -181,7 +181,8 @@ bash install.sh --from-source   # Linux: builds from a clone (Rust 1.96+, Node +
 src-tauri/                      Rust (Tauri 2 + tauri-runtime-cef), Dorion's code
   src/injection/client_mod.rs   embedded Shelter, plugins and Vencord; settings import  [changed]
   src/glass.rs                  glass theme: first-run default, --wallpaper (image crate) [new]
-  src/main.rs                   CEF switches: sandbox, WebRTC policy                    [changed]
+  src/main.rs                   CEF switches: sandbox                                   [changed]
+  src/webrtc_policy.rs          WebRTC limited to the default route (CEF profile pref)  [new]
   src/release.rs                auto-update turned off                                  [changed]
   src/util/paths.rs             APP_DIR = dionysos-glass                                [changed]
   src/config.rs                 Vencord + glass theme by default                        [changed]

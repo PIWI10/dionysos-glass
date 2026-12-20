@@ -57,6 +57,8 @@ mod args;
 mod config;
 mod functionality;
 mod glass;
+#[cfg(target_os = "linux")]
+mod webrtc_policy;
 mod gpu;
 mod injection;
 #[cfg(target_os = "linux")]
@@ -311,12 +313,6 @@ fn main() {
     let mut command_line_args: Vec<(String, Option<String>)> = vec![
       ("enable-logging".into(), Some("stderr".into())),
       ("v".into(), Some("1".into())),
-      // Dionysos Glass : WebRTC sur les interfaces publiques ET privées. Avec la politique par
-      // défaut, l'interface Tailscale fait échouer la poignée de main DTLS du vocal Discord.
-      (
-        "force-webrtc-ip-handling-policy".into(),
-        Some("default_public_and_private_interfaces".into()),
-      ),
     ];
 
     if no_sandbox_requested() {
@@ -349,6 +345,10 @@ fn main() {
         ));
       }
     }
+
+    // Dionysos Glass : WebRTC limité à la route par défaut (sinon l'interface Tailscale bloque la
+    // poignée de main DTLS du vocal). Préférence de profil : CEF ignore l'option de ligne de commande.
+    webrtc_policy::pin(&context.config().identifier, &data_dir());
 
     tauri_runtime_cef::configure(tauri_runtime_cef::CefConfig {
       identifier: context.config().identifier.clone(),

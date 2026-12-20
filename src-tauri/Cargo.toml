@@ -55,6 +55,8 @@ gtk = "0.18"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
+# Dionysos Glass : nom du profil CEF (même calcul que tauri-runtime-cef)
+sha2 = "0.10"
 # tauri-runtime-cef's source is written against the 0.31.0-beta.2
 # drag n drop API, which beta.3 broke apparently
 winit = "=0.31.0-beta.2"

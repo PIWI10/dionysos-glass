@@ -44,7 +44,7 @@ figée, et il coupe le bac à sable de Chromium. Dionysos Glass corrige ça :
 | Shelter | téléchargé à chaque lancement | embarqué au build, **commit + sha256 épinglés** |
 | 13 plugins Shelter de Dorion | téléchargés à chaque lancement (spikehd.dev, yellowsink.github.io) | **copiés dans `vendor/`**, sha256 vérifiés, servis en local ; tout autre téléchargement vers ces hôtes est refusé |
 | Bac à sable Chromium | coupé (`--no-sandbox`) | **actif pour les pages** (espaces de noms + seccomp, `chrome://sandbox` : « adequately sandboxed ») |
-| Politique WebRTC | par défaut | interfaces publiques **et** privées (pour Tailscale ; effet pas encore vérifié en appel) |
+| Réseau WebRTC (Linux) | toutes les interfaces : avec Tailscale, l'appel reste sur « Connexion du protocole DTLS » | **route par défaut seulement**, posée en préférence du profil CEF (CEF ignore l'option de ligne de commande) |
 | Mises à jour | signale les nouvelles versions de Dorion (installation auto en option) | désactivées (rebase manuel) |
 | Thème | aucun | `dionysos-glass.css` actif par défaut |
 | Dossiers | `~/.config/dorion`… | dossiers `dionysos-glass` (cohabite avec Dorion/Vesktop) |
