@@ -25,7 +25,8 @@ runs:
       run: |
         sudo apt-get update -q
         # libxkbcommon-x11-0 : chargée à la volée par winit ; présente sur un Ubuntu de bureau.
-        sudo apt-get install -y -q xvfb openbox xdotool x11-xkb-utils dbus-x11 pulseaudio pulseaudio-utils libgtk-3-0 libayatana-appindicator3-1 libnss3 libgbm1 libxkbcommon-x11-0
+        # Un miroir qui ne répond plus bloquait le contrôle sans fin.
+        sudo timeout 300 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 install -y -q xvfb openbox xdotool x11-xkb-utils dbus-x11 pulseaudio pulseaudio-utils libgtk-3-0 libayatana-appindicator3-1 libnss3 libgbm1 libxkbcommon-x11-0
         # Même plage et même MTU que Tailscale : les appels ne doivent pas passer par là.
         sudo ip link add tailscale0 mtu 1280 type veth peer name tailscale-peer
         sudo ip link set tailscale-peer up
@@ -51,7 +52,7 @@ runs:
         pulseaudio --start --exit-idle-time=-1
         pactl load-module module-null-source
         dbus-run-session -- bash -c "$APP" > app.log 2>&1 &
-        node .github/smoke/check.mjs 9222 "$SHOT"
+        timeout 600 node .github/smoke/check.mjs 9222 "$SHOT"
         if grep -q "WITHOUT the sandbox" app.log; then echo "✗ running without Chromium's sandbox"; exit 1; fi
         # Une appli dont la recherche de mise à jour est cassée ne pourrait plus être réparée. Un refus de
         # GitHub (quota partagé des machines de CI) prouve quand même que la connexion chiffrée marche.

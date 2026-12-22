@@ -20,6 +20,7 @@ env:
 jobs:
   # Exécute du code tiers (dépendances de Vencord) : aucun droit d'écriture ici.
   try:
+    timeout-minutes: 90
     name: Build and check the new versions
     runs-on: ubuntu-22.04
     outputs:
@@ -59,6 +60,7 @@ jobs:
           name: upstream
 
   propose:
+    timeout-minutes: 25
     name: Propose
     needs: try
     if: ${{ !cancelled() && needs.try.outputs.changed == 'true' }}
@@ -106,6 +108,7 @@ jobs:
           fi
 
   dorion:
+    timeout-minutes: 25
     name: New Dorion release
     runs-on: ubuntu-latest
     permissions:

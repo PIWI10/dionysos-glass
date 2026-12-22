@@ -29,6 +29,7 @@ env:
 
 jobs:
   build:
+    timeout-minutes: 90
     name: Build (${{ matrix.name }})
     runs-on: ${{ matrix.platform }}
     strategy:
@@ -124,6 +125,7 @@ jobs:
           if-no-files-found: error
 
   test:
+    timeout-minutes: 25
     name: Check the Linux package (${{ matrix.kind }})
     needs: build
     # Une plateforme manquante (macOS) n'empêche pas de contrôler le paquet Linux.
@@ -159,6 +161,7 @@ jobs:
           package: ${{ matrix.kind == 'install.sh' && 'built/dionysos-glass-linux-x86_64.tar.gz' || '' }}
 
   test-windows:
+    timeout-minutes: 25
     name: Check the Windows installer and its self-update
     needs: build
     if: ${{ !cancelled() }}
@@ -187,6 +190,7 @@ jobs:
             *.png
 
   release:
+    timeout-minutes: 25
     name: Release
     permissions:
       contents: write   # créer la release
