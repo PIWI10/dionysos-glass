@@ -64,8 +64,8 @@ Sous Windows et macOS, l'appli utilise le moteur web du système (WebView2, WebK
 Tests : [le smoke test](.github/workflows/smoke-test.yml) installe la dernière version avec les commandes
 ci-dessous sur des machines GitHub neuves, la lance et la vérifie : page Discord, Shelter, Vencord, thème, réseau
 utilisé par les appels à côté d'une fausse interface Tailscale, codecs vidéo annoncés, accents tapés au clavier
-français (Ubuntu) ; page et plugins Shelter (Windows). Les paquets Linux passent les mêmes contrôles **avant**
-chaque publication. Sous **Ubuntu 23.10 et plus**, `install.sh`
+français (Ubuntu) ; page et plugins Shelter (Windows). Avant chaque publication, les paquets passent les mêmes
+contrôles et une vraie mise à jour automatique, sous Linux et Windows. Sous **Ubuntu 23.10 et plus**, `install.sh`
 demande `sudo` une fois pour poser un profil AppArmor qui laisse tourner le bac à sable de Chromium (comme
 Chrome ou VS Code) ; sans lui, l'appli démarre quand même, sans bac à sable. Un Ubuntu minimal (sans bureau)
 demande aussi `libgtk-3-0 libnss3 libgbm1 libayatana-appindicator3-1 libxkbcommon-x11-0` (le `.deb` les installe). Sous **Linux Mint
@@ -152,7 +152,7 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 ## Mettre à jour
 
 - **Versions** : augmenter [`VERSION`](VERSION), puis pousser le tag `glass-<VERSION>`. [Le workflow](.github/workflows/glass-release.yml)
-  compile Linux, Windows et macOS, installe et contrôle les paquets Linux sur un Ubuntu neuf, et seulement ensuite
+  compile Linux, Windows et macOS, installe, contrôle et met à jour les paquets sur des Ubuntu et Windows neufs, et seulement ensuite
   publie la version avec ses `SHA256SUMS`. Sans tag (lancé à la main), il compile et contrôle sans publier.
 - **Vencord / Shelter** : chaque lundi, [la veille](.github/workflows/upstream-watch.yml) compile les dernières
   versions dans l'appli, la contrôle sur un Ubuntu neuf et ouvre une pull request (une issue si le contrôle échoue).
@@ -216,8 +216,8 @@ L'appli demande elle-même à GitHub le numéro de la dernière version, et ne t
   pas encore confirmé sur un vrai appel.
 - Fenêtre en XWayland, où les touches mortes marchent (`ê ô ë`, vérifié sous X11). Bug Dorion ouvert à leur sujet
   sous Wayland natif (#542).
-- **Non encore vérifié** : un vrai appel vocal, le partage d'écran avec le bac à sable actif, et les
-  versions Windows et macOS sur de vraies machines.
+- **Non encore vérifié** : un vrai appel avec caméra et Tailscale allumé, le partage d'écran avec le bac à sable
+  actif, les appels sous Windows, et tout sur un vrai Mac.
   Les captures du dépôt sont floutées (noms, avatars, icônes de serveurs).
 
 ## Pourquoi pas webapps-rs (WebKitGTK)

@@ -5,6 +5,8 @@ Discord in a Rust window with your own Vencord and a frosted glass theme. Fork o
 - **Settings page** (Discord settings → Dionysos Glass): picture, transparency, blur and accent colour.
 - **Accent colour** taken from your picture or from the current Omarchy theme, or your own.
 - **One-click updates**: the app tells you about new versions, checks their SHA-256, installs them and reopens.
+- **Windows fix**: on the first launch, Discord could open without Vencord, the theme and the settings (15 times out of 21
+  on test machines). The app now waits for the page.
 - **`.deb`** for Debian, Ubuntu and Mint, and an **AUR** package (`dionysos-glass-bin`).
 - Vencord updated. OpenSSL is now built in: no `libssl` needed on the system.
 - Every Linux package is now installed and checked on a fresh Ubuntu before it is published.

@@ -98,8 +98,9 @@ On Windows and macOS the app uses the system webview (WebView2, WebKit), as Dori
 
 Tests: [the smoke test](.github/workflows/smoke-test.yml) installs the latest release with the commands
 below on fresh GitHub machines, starts it and checks it: Discord page, Shelter, Vencord, theme, network used by
-calls next to a fake Tailscale interface, video codecs offered, accents typed on a French keyboard (Ubuntu); page
-and Shelter plugins (Windows). The same checks run on the Linux packages **before** each release. On **Ubuntu 23.10 and newer**, `install.sh` asks for `sudo`
+calls next to a fake Tailscale interface, video codecs offered, accents typed on a French keyboard (Ubuntu); page,
+Shelter plugins and install (Windows). Before each release, the packages go through the same
+checks plus a real self-update, on Linux and Windows. On **Ubuntu 23.10 and newer**, `install.sh` asks for `sudo`
 once to install an AppArmor profile that lets Chromium's sandbox run (as Chrome or VS Code do); without it
 the app still starts, without the sandbox. A minimal Ubuntu (no desktop) also needs
 `libgtk-3-0 libnss3 libgbm1 libayatana-appindicator3-1 libxkbcommon-x11-0` (the `.deb` pulls them in). On **Linux Mint (Cinnamon)**, the
@@ -184,7 +185,7 @@ bash install.sh --from-source   # Linux: builds from a clone (Rust 1.96+, Node +
 ## Updating
 
 - **Releases**: raise [`VERSION`](VERSION), then push the `glass-<VERSION>` tag. [The workflow](.github/workflows/glass-release.yml)
-  builds Linux, Windows and macOS, installs and checks the Linux packages on a fresh Ubuntu, and only then
+  builds Linux, Windows and macOS, installs, checks and updates the packages on fresh Ubuntu and Windows machines, and only then
   publishes the release with its `SHA256SUMS`. Without a tag (run by hand), it builds and checks only.
 - **Vencord / Shelter**: every Monday, [the upstream watch](.github/workflows/upstream-watch.yml) builds the latest
   versions into the app, checks it on a fresh Ubuntu and opens a pull request (an issue if the check fails). Nothing
@@ -245,8 +246,8 @@ the number of the latest version, and downloads nothing until you click.
   when the engine cannot encode it: the server picks VP8. Fixed in 7.1.0-r3; not yet confirmed on a real call.
 - The window runs under XWayland, where dead keys work (`ê ô ë`, checked on X11). Dorion has an open bug about them
   on native Wayland (#542).
-- **Not checked yet**: a real voice call, screen sharing with the sandbox on, and the Windows and macOS
-  builds on real machines. The screenshots in this repository are blurred (names, avatars, server icons).
+- **Not checked yet**: a real voice call with camera and Tailscale on, screen sharing with the sandbox on, calls on
+  Windows, and anything on a real Mac. The screenshots in this repository are blurred (names, avatars, server icons).
 
 ## Why not webapps-rs (WebKitGTK)
 
