@@ -222,12 +222,13 @@ L'appli demande elle-même à GitHub le numéro de la dernière version, et ne t
 - **Vidéo sous Linux** : le CEF de Linux n'encode pas H264 alors que le client web de Discord le propose en
   premier : caméra et partage d'écran n'arrivaient chez personne. Dionysos Glass retire H264 des codecs
   annoncés au serveur vocal quand le moteur ne l'encode pas : le serveur prend VP8. Corrigé en 7.1.0-r3 ;
-  pas encore confirmé sur un vrai appel.
+  confirmé en vrai appel (caméra et partage d'écran, Tailscale allumé). Deux applis ne peuvent pas utiliser la même
+  webcam en même temps : si la tienne charge sans fin, ferme l'autre. VP8 est encodé par le processeur : préfère un
+  stream en 1080p à 30 ou 60 FPS plutôt que « Source, 120 FPS ».
 - Fenêtre en XWayland, où les touches mortes marchent (`ê ô ë`, vérifié sous X11). Bug Dorion ouvert à leur sujet
   sous Wayland natif (#542).
-- **Non encore vérifié** : un vrai appel avec caméra et Tailscale allumé, le partage d'écran avec le bac à sable
-  actif, les appels sous Windows, le micro et la caméra sur Mac (la vidéo entre un Mac et un PC passe, dans les deux
-  sens, en H264 et en VP8).
+- **Non encore vérifié** : les appels sous Windows ; le micro, la caméra et le partage d'écran depuis un Mac (un vrai
+  appel y a été reçu, son et image).
   Les captures du dépôt sont floutées (noms, avatars, icônes de serveurs).
 
 ## Pourquoi pas webapps-rs (WebKitGTK)

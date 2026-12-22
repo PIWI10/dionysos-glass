@@ -251,11 +251,13 @@ the number of the latest version, and downloads nothing until you click.
   need native code).
 - **Video on Linux**: Linux CEF cannot encode H264 while Discord's web client offers H264 first, so camera
   and screen share reached nobody. Dionysos Glass removes H264 from the codecs offered to the voice server
-  when the engine cannot encode it: the server picks VP8. Fixed in 7.1.0-r3; not yet confirmed on a real call.
+  when the engine cannot encode it: the server picks VP8. Confirmed on a real call (camera and screen share, Tailscale on).
+  Two apps cannot use the same webcam at once: if yours keeps loading, close the other one. VP8 is encoded by the processor:
+  stream in 1080p at 30 or 60 FPS rather than "Source, 120 FPS".
 - The window runs under XWayland, where dead keys work (`ê ô ë`, checked on X11). Dorion has an open bug about them
   on native Wayland (#542).
-- **Not checked yet**: a real voice call with camera and Tailscale on, screen sharing with the sandbox on, calls on
-  Windows, microphone and camera on a Mac (video between a Mac and a PC works, both ways, in H264 and VP8). The screenshots in this repository are blurred (names, avatars, server icons).
+- **Not checked yet**: calls on Windows; microphone, camera and screen sharing from a Mac (a real call was received there,
+  sound and video). The screenshots in this repository are blurred (names, avatars, server icons).
 
 ## Why not webapps-rs (WebKitGTK)
 

@@ -2,17 +2,11 @@ Discord in a Rust window with your own Vencord and a frosted glass theme. Fork o
 
 ## New in this version
 
-Security release: please update.
+- **Calls confirmed**: camera and screen sharing on Linux reach the others, on a real call, with Tailscale on.
+- **macOS is back**: this version, tested on a real Mac (install, settings, a real call received), with its own icon.
+- **Theme**: the settings window, the dialogs and the voice panel no longer let the page behind show through.
 
-- **Chromium 158** instead of 146 on Linux, which lacked fixes for flaws already used in attacks. New versions are now
-  looked for every week.
-- **Local network protected**: a script in the Discord page could read your router, your NAS or services on your computer
-  through the app. These addresses are now refused.
-- **Notifications**: the text of received messages is no longer interpreted as markup (Linux).
-- Huge pictures refused before they fill the memory, updates over HTTPS only and never twice at once, build machines
-  without write access to this repository.
-- The settings page now says when an update check failed, instead of "up to date".
-- Dorion's startup animation removed.
+7.1.0-r6 was a security release (Chromium 158, local network protected): update if you are on an older version.
 
 ## Install
 

@@ -138,6 +138,16 @@ html.theme-midnight {
   --icon-brand: var(--dg-accent-light);
 }
 
+/* Fenêtres de dialogue : presque opaques, la page derrière gênait la lecture. */
+[data-mana-component="modal"] {
+  background-color: rgba(19, 18, 28, 0.96) !important;
+}
+html [role="dialog"],
+html [role="dialog"] [class*="theme-"] {
+  --background-surface-high: rgba(19, 18, 28, 0.96);
+  --modal-background: rgba(19, 18, 28, 0.96);
+}
+
 /* ── Verre dépoli : colonnes ──────────────────────────────────────────── */
 [class*="sidebar_"]:not([class*="sidebarList"]),
 [class*="nowPlayingColumn_"],
@@ -174,7 +184,12 @@ nav[class*="guilds_"] {
 
 /* Barre utilisateur (en bas à gauche) : une pastille de verre. */
 [class*="panels_"] {
-  background: rgba(255, 255, 255, 0.06) !important;
+  /* Le verre passe devant la liste des salons, qui se lisait au travers. */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)),
+    linear-gradient(var(--dg-frost-tint), var(--dg-frost-tint)),
+    var(--dg-frost, none) center / cover fixed,
+    #14131c !important;
   border: 1px solid var(--dg-line);
   border-radius: var(--dg-radius);
   margin: 0 8px 8px;
