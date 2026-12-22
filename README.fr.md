@@ -44,7 +44,7 @@ figée, et il coupe le bac à sable de Chromium. Dionysos Glass corrige ça :
 | Shelter | téléchargé à chaque lancement | embarqué au build, **commit + sha256 épinglés** |
 | 13 plugins Shelter de Dorion | téléchargés à chaque lancement (spikehd.dev, yellowsink.github.io) | **copiés dans `vendor/`**, sha256 vérifiés, servis en local ; tout autre téléchargement vers ces hôtes est refusé |
 | Moteur Chromium (Linux) | 146 (avril 2026) | **158**, épinglé par sha256, nouvelles versions cherchées chaque semaine |
-| Réseau local | un script de la page peut lire ta box, ton NAS ou les services de ce PC à travers l'appli | **refusé** (adresses privées, DNS et redirections compris) |
+| Réseau local | un script de la page peut lire ta box, ton NAS ou les services de ce PC à travers l'appli | **refusé** (adresses privées, DNS et redirections compris ; seuls les services HTTPS au certificat valide restent joignables) |
 | Bac à sable Chromium | coupé (`--no-sandbox`) | **actif pour les pages** (espaces de noms + seccomp, `chrome://sandbox` : « adequately sandboxed ») |
 | Réseau WebRTC (Linux) | toutes les interfaces : avec Tailscale, l'appel reste sur « Connexion du protocole DTLS » | **route par défaut seulement**, posée en préférence du profil CEF (CEF ignore l'option de ligne de commande) |
 | Mises à jour | signale les nouvelles versions de Dorion (installation auto en option) | signalées dans l'appli, **installées en un clic** après contrôle SHA-256 ; rien ne s'installe tout seul |

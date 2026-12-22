@@ -79,7 +79,7 @@ Chromium's sandbox off. Dionysos Glass fixes that:
 | Shelter | downloaded on every launch | embedded at build time, **commit + sha256 pinned** |
 | Dorion's 13 Shelter plugins | downloaded on every launch (spikehd.dev, yellowsink.github.io) | **copied into `vendor/`**, sha256 checked, served locally; any other download from those hosts is refused |
 | Chromium engine (Linux) | 146 (April 2026) | **158**, pinned by sha256 and checked weekly for newer builds |
-| Local network | a script in the page can read your router, NAS or this computer's services through the app | **refused** (private addresses, DNS and redirects included) |
+| Local network | a script in the page can read your router, NAS or this computer's services through the app | **refused** (private addresses, DNS and redirects included; only HTTPS services with a valid certificate stay reachable) |
 | Chromium sandbox | off (`--no-sandbox`) | **on for web pages** (namespaces + seccomp, `chrome://sandbox`: "adequately sandboxed") |
 | WebRTC network (Linux) | all interfaces: a Tailscale interface blocks calls on « DTLS connecting » | **default-route interfaces only**, written as a CEF profile preference (CEF ignores the command-line switch) |
 | Updates | notifies about new Dorion releases (optional auto-install) | notice in the app, **installed in one click** after a SHA-256 check; nothing is installed on its own |
