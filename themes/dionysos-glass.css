@@ -158,6 +158,14 @@ html.theme-midnight {
   box-shadow: inset 1px 0 0 var(--dg-line);
 }
 
+/* Fenêtre des réglages : sans fond à elle, la page derrière (amis, messages) se lisait au travers. */
+[data-mana-component="layer-modal"]:has([class*="sidebar_"]) {
+  background:
+    linear-gradient(rgba(12, 11, 18, 0.62), rgba(12, 11, 18, 0.62)),
+    var(--dg-frost, none) center / cover fixed,
+    #14131c !important;
+}
+
 /* Le rail des serveurs : une bande plus sombre dans le verre. */
 nav[class*="guilds_"] {
   background: rgba(0, 0, 0, 0.22) !important;
