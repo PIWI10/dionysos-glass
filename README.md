@@ -221,7 +221,7 @@ assets/logo/dionysos.svg        logo; scripts/gen-icons.sh rebuilds src-tauri/ic
 install.sh / install.ps1        one-command install (Linux, macOS / Windows)
 .github/workflows/glass-release.yml   builds and checks, release on glass-* tags
 .github/workflows/upstream-watch.yml  weekly watch: Vencord, Shelter, Dorion
-.github/smoke/check.mjs         checks run inside the installed app
+.github/smoke/                  checks run in the installed app, self-update included
 ```
 
 On launch, the Rust binary opens `https://discord.com/app` (CEF on Linux, the system webview elsewhere) and injects, before

@@ -87,8 +87,8 @@ jobs:
           } else {
             $log = Get-Content "$env:APPDATA\dionysos-glass\logs\latest.log" -Raw
             # Lignes écrites quand les plugins Shelter de Dorion tournent dans la page Discord.
-            foreach ($mark in 'Loading plugins', 'Mises à jour automatiques désactivées', 'PTT enabled') {
-              if ($log -notmatch [regex]::Escape($mark)) { throw "missing in the app log: $mark" }
+            foreach ($mark in 'Loading plugins', 'est à jour|Mise à jour disponible|status client error', 'PTT enabled') {
+              if ($log -notmatch $mark) { throw "missing in the app log: $mark" }
             }
             "✓ Dionysos Glass runs on Windows (page loaded, Shelter plugins active; no debugging port, so no in-page check)"
           }

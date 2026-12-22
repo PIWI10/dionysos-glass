@@ -191,7 +191,7 @@ assets/logo/dionysos.svg        logo ; scripts/gen-icons.sh régénère src-taur
 install.sh / install.ps1        installation en une commande (Linux, macOS / Windows)
 .github/workflows/glass-release.yml   compile et contrôle, publie sur tag glass-*
 .github/workflows/upstream-watch.yml  veille hebdomadaire : Vencord, Shelter, Dorion
-.github/smoke/check.mjs         contrôles faits dans l'appli installée
+.github/smoke/                  contrôles dans l'appli installée, mise à jour comprise
 ```
 
 Au lancement, le binaire Rust ouvre `https://discord.com/app` (CEF sous Linux, moteur du système ailleurs) et injecte,

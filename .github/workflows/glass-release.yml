@@ -141,13 +141,39 @@ jobs:
         with:
           command: ${{ matrix.kind == 'deb' && 'dionysos-glass' || '~/.local/bin/dionysos-glass' }}
           name: package-${{ matrix.kind }}
+          package: ${{ matrix.kind == 'install.sh' && 'built/dionysos-glass-linux-x86_64.tar.gz' || '' }}
+
+  test-windows:
+    name: Check the Windows installer and its self-update
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: latest
+      - uses: actions/download-artifact@v7
+        with:
+          name: dionysos-glass-windows-x64
+          path: built
+      - name: Install, start, update, restart
+        shell: pwsh
+        run: ./.github/smoke/update-windows.ps1 built/dionysos-glass-windows-x64-setup.exe
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-update-windows
+          path: |
+            *.log
+            *.png
 
   release:
     name: Release
-    needs: [build, test]
+    needs: [build, test, test-windows]
     # Publie ce qui a été compilé même si une plateforme manque (une machine macOS introuvable ne
     # bloque plus Linux et Windows) ; la plateforme manquante s'ajoute ensuite avec gh release upload.
-    if: ${{ !cancelled() && needs.test.result == 'success' && startsWith(github.ref, 'refs/tags/glass-') }}
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.test-windows.result == 'success' && startsWith(github.ref, 'refs/tags/glass-') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

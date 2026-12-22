@@ -8,6 +8,9 @@ inputs:
   name:
     description: 'Name of the artifact with the screenshot and the log'
     required: true
+  package:
+    description: 'Package to serve as a newer version, to try the self-update (installs made by install.sh)'
+    default: ''
 
 runs:
   using: composite
@@ -23,7 +26,8 @@ runs:
         # libxkbcommon-x11-0 : chargée à la volée par winit ; présente sur un Ubuntu de bureau.
         sudo apt-get install -y -q xvfb openbox xdotool x11-xkb-utils dbus-x11 pulseaudio pulseaudio-utils libgtk-3-0 libayatana-appindicator3-1 libnss3 libgbm1 libxkbcommon-x11-0
         # Même plage et même MTU que Tailscale : les appels ne doivent pas passer par là.
-        sudo ip link add tailscale0 mtu 1280 type dummy
+        sudo ip link add tailscale0 mtu 1280 type veth peer name tailscale-peer
+        sudo ip link set tailscale-peer up
         sudo ip addr add 100.64.0.1/32 dev tailscale0
         sudo ip link set tailscale0 up
 
@@ -48,6 +52,37 @@ runs:
         dbus-run-session -- bash -c "$APP" > app.log 2>&1 &
         node .github/smoke/check.mjs 9222 "$SHOT"
         if grep -q "WITHOUT the sandbox" app.log; then echo "✗ running without Chromium's sandbox"; exit 1; fi
+        # Une appli dont la recherche de mise à jour est cassée ne pourrait plus être réparée. Un refus de
+        # GitHub (quota partagé des machines de CI) prouve quand même que la connexion chiffrée marche.
+        for _ in $(seq 20); do grep -qE "est à jour|Mise à jour disponible|gestionnaire de paquets|status client error \((403|429)" app.log && break; sleep 1; done
+        grep -E "est à jour|Mise à jour disponible|gestionnaire de paquets|status client error \((403|429)" app.log | head -1 || { echo "✗ the update check failed"; grep -i "mise à jour" app.log; exit 1; }
+
+    - name: Update itself
+      if: inputs.package != ''
+      shell: bash
+      env:
+        DISPLAY: ':7'
+        LANG: C.UTF-8
+        DORION_EXTRA_CEF_ARGS: disable-gpu
+        DIONYSOS_UPDATE_FEED: http://127.0.0.1:8099/latest
+        APP: ${{ inputs.command }}
+        PACKAGE: ${{ inputs.package }}
+      run: |
+        pkill -x dionysos-glass || true
+        for _ in $(seq 20); do pgrep -x dionysos-glass > /dev/null || break; sleep 1; done
+        config=~/.config/dionysos-glass/config.json
+        jq '.autoupdate = true' "$config" > config.new && cp config.new "$config"
+        touch before-update
+        node .github/smoke/update-feed.mjs "$PACKAGE" &
+        feed=$!
+        sleep 1
+        dbus-run-session -- bash -c "$APP; sleep 200" > update.log 2>&1 &
+        wait $feed
+        sleep 3
+        test -n "$(find ~/.local/opt/dionysos-glass -maxdepth 0 -cnewer before-update)"
+        test ! -e ~/.local/opt/dionysos-glass.old
+        pgrep -x dionysos-glass > /dev/null
+        pkill -x dionysos-glass || true
 
     - uses: actions/upload-artifact@v7
       if: always()
@@ -56,3 +91,4 @@ runs:
         path: |
           screenshot-*.png
           app.log
+          update.log
