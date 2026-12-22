@@ -16,12 +16,12 @@ runs:
       with:
         node-version: latest
 
-    - name: Virtual screen, French keyboard, fake Tailscale interface
+    - name: Virtual screen, French keyboard, virtual microphone, fake Tailscale interface
       shell: bash
       run: |
         sudo apt-get update -q
         # libxkbcommon-x11-0 : chargée à la volée par winit ; présente sur un Ubuntu de bureau.
-        sudo apt-get install -y -q xvfb openbox xdotool x11-xkb-utils dbus-x11 libgtk-3-0 libayatana-appindicator3-1 libnss3 libgbm1 libxkbcommon-x11-0
+        sudo apt-get install -y -q xvfb openbox xdotool x11-xkb-utils dbus-x11 pulseaudio pulseaudio-utils libgtk-3-0 libayatana-appindicator3-1 libnss3 libgbm1 libxkbcommon-x11-0
         # Même plage et même MTU que Tailscale : les appels ne doivent pas passer par là.
         sudo ip link add tailscale0 mtu 1280 type dummy
         sudo ip addr add 100.64.0.1/32 dev tailscale0
@@ -42,6 +42,9 @@ runs:
         sleep 2
         openbox > /dev/null 2>&1 &
         setxkbmap fr oss
+        # Un micro ouvert est nécessaire pour voir toutes les adresses que WebRTC propose.
+        pulseaudio --start --exit-idle-time=-1
+        pactl load-module module-null-source
         dbus-run-session -- bash -c "$APP" > app.log 2>&1 &
         node .github/smoke/check.mjs 9222 "$SHOT"
         if grep -q "WITHOUT the sandbox" app.log; then echo "✗ running without Chromium's sandbox"; exit 1; fi

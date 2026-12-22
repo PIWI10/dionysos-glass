@@ -8,6 +8,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { isIP } from "node:net";
 
 const [, , port = "9222", shot = "smoke.png"] = process.argv;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -85,12 +86,16 @@ if (png.result?.data) writeFileSync(shot, Buffer.from(png.result.data, "base64")
 
 const linux = process.env.SMOKE_LINUX === "1";
 
-/** Adresses que WebRTC propose : celle de Tailscale bloque les appels sur « DTLS ». */
+/**
+ * Adresses que WebRTC propose : celle de Tailscale bloque les appels sur « DTLS ». Micro (virtuel)
+ * ouvert, comme dans un appel : sans lui, Chromium masque les adresses et s'en tient à une interface.
+ */
 async function candidates() {
   const r = await c.call("Runtime.evaluate", {
     awaitPromise: true,
     returnByValue: true,
     expression: `(async () => {
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
       const pc = new RTCPeerConnection();
       pc.createDataChannel("x");
       const found = [];
@@ -98,10 +103,12 @@ async function candidates() {
       await pc.setLocalDescription(await pc.createOffer());
       await new Promise((r) => setTimeout(r, 3000));
       pc.close();
+      mic.getTracks().forEach((t) => t.stop());
       return [...new Set(found)];
     })()`,
   });
-  return r.result?.result?.value ?? [];
+  const error = r.result?.exceptionDetails?.exception;
+  return error ? [`error: ${error.description}`] : r.result?.result?.value ?? [];
 }
 
 /** Codecs réellement reçus par un (faux) serveur vocal quand la page annonce H264 et VP8. */
@@ -162,7 +169,7 @@ const failures = ["shelter", "vencord", "witnessPlugin"].filter((k) => !result[k
 if (!result.glassTheme) failures.push("glassTheme");
 if (result.RTCPeerConnection !== "function") failures.push("RTCPeerConnection");
 if (linux) {
-  if (!result.webrtcAddresses.length || result.webrtcAddresses.some((a) => a.startsWith("100.64."))) failures.push("webrtcAddresses");
+  if (!result.webrtcAddresses.length || result.webrtcAddresses.some((a) => !isIP(a) || a.startsWith("100.64.") || a.startsWith("fd7a:115c:a1e0:"))) failures.push("webrtcAddresses");
   if (result.announcedCodecs?.join() !== "opus,VP8") failures.push("announcedCodecs");
   if (result.typedAccents !== "êôëé") failures.push("typedAccents");
 }
