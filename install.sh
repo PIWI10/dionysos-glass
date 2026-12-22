@@ -133,7 +133,10 @@ download() {
     macos-arm64) asset="dionysos-glass-macos-arm64.dmg" ;;
     *) echo "✗ Pas de version précompilée pour $os-$arch : essayer --from-source" >&2; exit 1 ;;
   esac
-  tmp="$(mktemp -d)"
+  # Sur le disque : /tmp est souvent en mémoire, trop petit pour 500 Mo quand il est déjà rempli.
+  local work="${TMPDIR:-${XDG_CACHE_HOME:-$HOME/.cache}}"
+  mkdir -p "$work"
+  tmp="$(mktemp -d "${work%/}/dionysos-glass.XXXXXX")"
   # DIONYSOS_RELEASE_URL : autre source des fichiers (tests, miroir), ex. file:///chemin/vers/dossier
   url="${DIONYSOS_RELEASE_URL:-https://github.com/$repo/releases/latest/download}"
   echo "→ $asset"
