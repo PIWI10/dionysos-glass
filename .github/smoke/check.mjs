@@ -2,7 +2,12 @@
 //   node check.mjs <port> <capture.png>
 // Attend la page Discord, vérifie Shelter, le Vencord embarqué, le plugin témoin, le thème glass
 // et les API WebRTC, enregistre une capture (page de connexion : aucune donnée personnelle).
+// SMOKE_LINUX=1 ajoute les contrôles des bugs d'appel déjà corrigés (interface Tailscale factice en
+// 100.64.0.0/10 attendue) et la frappe des accents (xdotool, clavier fr).
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 
 const [, , port = "9222", shot = "smoke.png"] = process.argv;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -77,12 +82,90 @@ for (let i = 0; i < 30; i++) {
 await sleep(1500);
 const png = await c.call("Page.captureScreenshot", { format: "png" });
 if (png.result?.data) writeFileSync(shot, Buffer.from(png.result.data, "base64"));
+
+const linux = process.env.SMOKE_LINUX === "1";
+
+/** Adresses que WebRTC propose : celle de Tailscale bloque les appels sur « DTLS ». */
+async function candidates() {
+  const r = await c.call("Runtime.evaluate", {
+    awaitPromise: true,
+    returnByValue: true,
+    expression: `(async () => {
+      const pc = new RTCPeerConnection();
+      pc.createDataChannel("x");
+      const found = [];
+      pc.onicecandidate = (e) => e.candidate?.candidate && found.push(e.candidate.candidate.split(" ")[4]);
+      await pc.setLocalDescription(await pc.createOffer());
+      await new Promise((r) => setTimeout(r, 3000));
+      pc.close();
+      return [...new Set(found)];
+    })()`,
+  });
+  return r.result?.result?.value ?? [];
+}
+
+/** Codecs réellement reçus par un (faux) serveur vocal quand la page annonce H264 et VP8. */
+async function announcedCodecs() {
+  const server = createServer();
+  const received = new Promise((resolve) => {
+    server.on("upgrade", (req, socket) => {
+      const accept = createHash("sha1").update(req.headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
+      socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+      socket.on("error", () => {});
+      socket.once("data", (b) => {
+        const long = (b[1] & 127) === 126;
+        const length = long ? b.readUInt16BE(2) : b[1] & 127;
+        const start = long ? 4 : 2;
+        const mask = b.subarray(start, start + 4);
+        const text = Buffer.from(b.subarray(start + 4, start + 4 + length)).map((v, i) => v ^ mask[i % 4]);
+        resolve(JSON.parse(Buffer.from(text).toString()).d.codecs.map((x) => x.name));
+        socket.destroy();
+      });
+    });
+    setTimeout(() => resolve(null), 10000);
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  await c.call("Runtime.evaluate", {
+    expression: `(() => { const ws = new WebSocket("ws://127.0.0.1:${server.address().port}");
+      ws.onopen = () => ws.send(JSON.stringify({ op: 1, d: { codecs: [{ name: "opus" }, { name: "H264" }, { name: "VP8" }] } })); })()`,
+  });
+  const codecs = await received;
+  server.close();
+  return codecs;
+}
+
+/** Frappe réelle au clavier français, touches mortes comprises (la page peut encore se redessiner : 5 essais). */
+async function typedAccents() {
+  const evaluate = async (expression) =>
+    (await c.call("Runtime.evaluate", { expression, returnByValue: true })).result?.result?.value;
+  const field = `document.querySelector('input[name="email"]')`;
+  let typed = "";
+  for (let i = 0; i < 5 && typed !== "êôëé"; i++) {
+    if (i) await sleep(3000);
+    if (!(await evaluate(`(() => { const e = ${field}; e?.focus(); e?.select(); return !!e; })()`))) continue;
+    execFileSync("xdotool", ["key", "--delay", "90", "dead_circumflex", "e", "dead_circumflex", "o", "dead_diaeresis", "e", "eacute"]);
+    await sleep(500);
+    typed = await evaluate(`${field}?.value`);
+  }
+  return typed;
+}
+
+if (linux) {
+  result.webrtcAddresses = await candidates();
+  result.announcedCodecs = await announcedCodecs();
+  result.typedAccents = await typedAccents();
+}
 c.close();
 
 console.log(JSON.stringify(result, null, 2));
 const failures = ["shelter", "vencord", "witnessPlugin"].filter((k) => !result[k]);
 if (!result.glassTheme) failures.push("glassTheme");
 if (result.RTCPeerConnection !== "function") failures.push("RTCPeerConnection");
+if (linux) {
+  if (!result.webrtcAddresses.length || result.webrtcAddresses.some((a) => a.startsWith("100.64."))) failures.push("webrtcAddresses");
+  if (result.announcedCodecs?.join() !== "opus,VP8") failures.push("announcedCodecs");
+  if (result.typedAccents !== "êôëé") failures.push("typedAccents");
+}
 if (failures.length) {
   console.error(`✗ failed: ${failures.join(", ")}`);
   process.exit(1);

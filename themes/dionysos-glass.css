@@ -6,19 +6,26 @@
  *
  * Pas de backdrop-filter ni de filtre plein écran (coûteux en continu) : le « dépoli » est une
  * copie floutée de l'image (--dg-frost), posée en `fixed` exactement sous l'image nette
- * (--dg-wall). Les deux variables sont écrites par scripts/glass-wallpaper.sh.
+ * (--dg-wall). Images, transparence et accent sont écrits par l'appli (src-tauri/src/glass.rs).
  */
 
 /* Fond par défaut quand aucune image n'est posée (priorité nulle : une image l'emporte toujours). */
 :where(:root) {
-  --dg-wall: radial-gradient(130% 100% at 12% 0%, #4c1d95 0%, #1e1b4b 42%, #0b0f1f 100%);
-  --dg-frost: radial-gradient(130% 100% at 12% 0%, #2e1065 0%, #141233 45%, #080a14 100%);
+  --dg-night: radial-gradient(130% 100% at 12% 0%, #4c1d95 0%, #1e1b4b 42%, #0b0f1f 100%);
+  --dg-night-frost: radial-gradient(130% 100% at 12% 0%, #2e1065 0%, #141233 45%, #080a14 100%);
+  --dg-wall: var(--dg-night);
+  --dg-frost: var(--dg-night-frost);
 }
 
 html {
   --dg-accent: #8b5cf6;
   --dg-accent-strong: #7c3aed;
-  --dg-accent-soft: rgba(139, 92, 246, 0.22);
+  --dg-accent-dark: #6d28d9;
+  --dg-accent-darker: #5b21b6;
+  --dg-accent-mid: #a78bfa;
+  --dg-accent-light: #b69cff;
+  --dg-accent-pale: #c4b5fd;
+  --dg-accent-hsl: 262 83% 58%;
   --dg-shade: rgba(6, 6, 12, 0.34);           /* voile sur l'image nette (zone centrale) */
   --dg-frost-tint: rgba(14, 13, 22, 0.34);    /* teinte du verre des colonnes */
   --dg-float-tint: rgba(16, 15, 24, 0.66);    /* menus, fenêtres, infobulles */
@@ -107,7 +114,7 @@ html.theme-midnight {
   --text-default: var(--dg-text);
   --text-strong: #ffffff;
   --text-muted: var(--dg-text-soft);
-  --text-link: #b69cff;
+  --text-link: var(--dg-accent-light);
   --interactive-text-default: var(--dg-text-soft);
   --interactive-text-hover: var(--dg-text);
   --interactive-text-active: #ffffff;
@@ -116,11 +123,19 @@ html.theme-midnight {
   --channel-icon: #b9b4c8;
 
   --brand-500: var(--dg-accent-strong);
-  --brand-560: #6d28d9;
-  --brand-600: #5b21b6;
-  --brand-400: #a78bfa;
-  --brand-360: #b69cff;
-  --brand-500-hsl: 262 83% 58%;
+  --brand-560: var(--dg-accent-dark);
+  --brand-600: var(--dg-accent-darker);
+  --brand-400: var(--dg-accent-mid);
+  --brand-360: var(--dg-accent-light);
+  --brand-500-hsl: var(--dg-accent-hsl);
+  --control-primary-background-default: var(--dg-accent-strong);
+  --control-primary-background-hover: var(--dg-accent-dark);
+  --control-primary-background-active: var(--dg-accent-darker);
+  --background-brand: var(--dg-accent-strong);
+  --badge-primary-background: var(--dg-accent-strong);
+  --badge-primary-border: var(--dg-accent-strong);
+  --text-brand: var(--dg-accent-light);
+  --icon-brand: var(--dg-accent-light);
 }
 
 /* ── Verre dépoli : colonnes ──────────────────────────────────────────── */
@@ -200,13 +215,13 @@ section[class*="title_"] {
   border-radius: 8px;
 }
 
-/* Catégories des messages privés (Vencord PinDMs, « Messages privés ») : titre violet souligné. */
+/* Catégories des messages privés (Vencord PinDMs, « Messages privés ») : titre à la couleur d'accent, souligné. */
 [class*="privateChannelsHeaderContainer_"] [class*="headerText_"] {
   display: flex;
   align-items: center;
   gap: 10px;
   flex: 1;
-  color: #c4b5fd !important;
+  color: var(--dg-accent-pale) !important;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -216,7 +231,7 @@ section[class*="title_"] {
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(139, 92, 246, 0.7), rgba(139, 92, 246, 0));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--dg-accent) 70%, transparent), transparent);
 }
 
 /* Salons en sourdine et amis hors ligne : moins effacés que chez Discord (30 %), sinon illisibles sur le verre. */

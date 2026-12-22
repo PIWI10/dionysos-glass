@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] && [ -e /etc/apparmor.d/dionysos-glass-deb ]; then
+  if command -v apparmor_parser >/dev/null; then
+    apparmor_parser -R /etc/apparmor.d/dionysos-glass-deb 2>/dev/null || true
+  fi
+  rm -f /etc/apparmor.d/dionysos-glass-deb
+fi

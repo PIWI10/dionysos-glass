@@ -1,5 +1,6 @@
 # Dionysos Glass : builds Linux, Windows et macOS, puis release sur un tag glass-*.
-# Lancé à la main (workflow_dispatch) : construit seulement, artefacts téléchargeables.
+# Le paquet Linux est installé et contrôlé sur un Ubuntu neuf AVANT d'être publié.
+# Lancé à la main (workflow_dispatch) : construit et contrôle seulement, artefacts téléchargeables.
 name: Glass release
 
 on:
@@ -41,6 +42,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: The tag must match VERSION (the app compares it to look for updates)
+        if: startsWith(github.ref, 'refs/tags/glass-')
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "glass-$(tr -d '[:space:]' < VERSION)"
+
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
@@ -76,6 +82,7 @@ jobs:
           cp src-tauri/target/${{ matrix.target }}/release/dionysos-glass "$pkg/"
           cp src-tauri/icons/icon.png "$pkg/dionysos-glass.png"
           tar -C dist -czf dionysos-glass-${{ matrix.name }}.tar.gz dionysos-glass
+          bash packaging/deb/make-deb.sh "$pkg" dionysos-glass-amd64.deb
 
       - name: (Windows) Compile and package
         if: runner.os == 'Windows'
@@ -100,16 +107,47 @@ jobs:
           name: dionysos-glass-${{ matrix.name }}
           path: |
             dionysos-glass-${{ matrix.name }}.tar.gz
+            dionysos-glass-amd64.deb
             dionysos-glass-${{ matrix.name }}-setup.exe
             dionysos-glass-${{ matrix.name }}.dmg
           if-no-files-found: error
 
+  test:
+    name: Check the Linux package (${{ matrix.kind }})
+    needs: build
+    # Une plateforme manquante (macOS) n'empêche pas de contrôler le paquet Linux.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [install.sh, deb]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: dionysos-glass-linux-x86_64
+          path: built
+      - name: Install
+        run: |
+          if [ "${{ matrix.kind }}" = deb ]; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q ./built/dionysos-glass-amd64.deb
+          else
+            (cd built && sha256sum dionysos-glass-* > SHA256SUMS)
+            DIONYSOS_RELEASE_URL="file://$PWD/built" bash install.sh
+          fi
+      - uses: ./.github/actions/smoke-linux
+        with:
+          command: ${{ matrix.kind == 'deb' && 'dionysos-glass' || '~/.local/bin/dionysos-glass' }}
+          name: package-${{ matrix.kind }}
+
   release:
     name: Release
-    needs: build
+    needs: [build, test]
     # Publie ce qui a été compilé même si une plateforme manque (une machine macOS introuvable ne
     # bloque plus Linux et Windows) ; la plateforme manquante s'ajoute ensuite avec gh release upload.
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/glass-') }}
+    if: ${{ !cancelled() && needs.test.result == 'success' && startsWith(github.ref, 'refs/tags/glass-') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -117,6 +155,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           path: artifacts
+          pattern: dionysos-glass-*
           merge-multiple: true
 
       - name: Checksums

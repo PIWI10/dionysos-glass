@@ -65,6 +65,7 @@ pub fn get_config_file() -> PathBuf {
   config_file
 }
 
+#[allow(dead_code)] // Dionysos Glass : servait aux mises à jour de Dorion
 pub fn config_is_local() -> bool {
   let current_exe = std::env::current_exe().unwrap_or_default();
   let local_config_dir = current_exe.parent().unwrap().join("config.json");
@@ -258,6 +259,7 @@ pub fn get_cef_data_dir() -> PathBuf {
   dir
 }
 
+#[allow(dead_code)] // Dionysos Glass : servait aux mises à jour de Dorion
 pub fn updater_dir(win: &tauri::WebviewWindow<crate::Runtime>) -> PathBuf {
   let current_exe = std::env::current_exe().unwrap_or_default();
 

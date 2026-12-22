@@ -77,7 +77,7 @@ impl Config {
       open_on_startup: Option::from(false),
       startup_minimized: Option::from(false),
       autoupdate: Option::from(false),
-      update_notify: Option::from(false),
+      update_notify: Option::from(true),
       desktop_notifications: Option::from(false),
       auto_clear_cache: Option::from(false),
       multi_instance: Option::from(false),

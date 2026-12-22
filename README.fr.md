@@ -45,8 +45,8 @@ figée, et il coupe le bac à sable de Chromium. Dionysos Glass corrige ça :
 | 13 plugins Shelter de Dorion | téléchargés à chaque lancement (spikehd.dev, yellowsink.github.io) | **copiés dans `vendor/`**, sha256 vérifiés, servis en local ; tout autre téléchargement vers ces hôtes est refusé |
 | Bac à sable Chromium | coupé (`--no-sandbox`) | **actif pour les pages** (espaces de noms + seccomp, `chrome://sandbox` : « adequately sandboxed ») |
 | Réseau WebRTC (Linux) | toutes les interfaces : avec Tailscale, l'appel reste sur « Connexion du protocole DTLS » | **route par défaut seulement**, posée en préférence du profil CEF (CEF ignore l'option de ligne de commande) |
-| Mises à jour | signale les nouvelles versions de Dorion (installation auto en option) | désactivées (rebase manuel) |
-| Thème | aucun | `dionysos-glass.css` actif par défaut |
+| Mises à jour | signale les nouvelles versions de Dorion (installation auto en option) | signalées dans l'appli, **installées en un clic** après contrôle SHA-256 ; rien ne s'installe tout seul |
+| Thème | aucun | thème glass actif par défaut, **page de réglages** (image, transparence, flou, couleur d'accent) |
 | Dossiers | `~/.config/dorion`… | dossiers `dionysos-glass` (cohabite avec Dorion/Vesktop) |
 | Installation | paquets, ou compilation | **une commande** (précompilé), ou compilation |
 
@@ -57,16 +57,18 @@ Sous Windows et macOS, l'appli utilise le moteur web du système (WebView2, WebK
 
 | Système | Moteur | Paquet | État |
 |---|---|---|---|
-| Linux x86_64 | CEF (Chromium 146), embarqué | `tar.gz`, installé par `install.sh` | utilisé par l'auteur (Arch) ; **testé** sur Ubuntu 22.04 et 24.04 neufs |
+| Linux x86_64 | CEF (Chromium 146), embarqué | `install.sh`, `.deb`, AUR | utilisé par l'auteur (Arch) ; **testé** sur Ubuntu 22.04 et 24.04 neufs |
 | Windows 10/11 x64 | WebView2 (Edge) | installeur NSIS, `install.ps1` | **testé** sur un Windows neuf (Server 2025) |
 | macOS (Apple Silicon) | WebKit du système | `.dmg`, installé par `install.sh` | compilé par la CI, **pas encore essayé** |
 
 Tests : [le smoke test](.github/workflows/smoke-test.yml) installe la dernière version avec les commandes
-ci-dessous sur des machines GitHub neuves, la lance et la vérifie (page Discord, Shelter, Vencord, thème,
-WebRTC sous Ubuntu ; page et plugins Shelter sous Windows). Sous **Ubuntu 23.10 et plus**, `install.sh`
+ci-dessous sur des machines GitHub neuves, la lance et la vérifie : page Discord, Shelter, Vencord, thème, réseau
+utilisé par les appels à côté d'une fausse interface Tailscale, codecs vidéo annoncés, accents tapés au clavier
+français (Ubuntu) ; page et plugins Shelter (Windows). Les paquets Linux passent les mêmes contrôles **avant**
+chaque publication. Sous **Ubuntu 23.10 et plus**, `install.sh`
 demande `sudo` une fois pour poser un profil AppArmor qui laisse tourner le bac à sable de Chromium (comme
 Chrome ou VS Code) ; sans lui, l'appli démarre quand même, sans bac à sable. Un Ubuntu minimal (sans bureau)
-demande aussi `libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxkbcommon-x11-0`. Sous **Linux Mint
+demande aussi `libgtk-3-0 libnss3 libgbm1 libayatana-appindicator3-1 libxkbcommon-x11-0` (le `.deb` les installe). Sous **Linux Mint
 (Cinnamon)**, le menu ne surveille pas `~/.local/share/applications` s'il n'existait pas à l'ouverture de la
 session : pour le tout premier lanceur personnel d'un compte, `install.sh` propose de recharger Cinnamon
 (Ctrl+Alt+Échap fait pareil).
@@ -84,9 +86,15 @@ Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (
 - Fonctions de Dorion conservées : réglages, barre de titre, push-to-talk global, icône de tâches,
   notifications, Rich Presence (rsRPC), profils multiples, thèmes et plugins Dorion.
 - Thème **Dionysos Glass** : ton image de fond nette au centre, colonnes en **verre dépoli** (copie
-  floutée de la même image, alignée dessous), menus en verre, accent violet, catégories PinDMs soulignées.
-  Aucun flou calculé en continu : `dionysos-glass --wallpaper <image>` prépare les deux images une fois
-  (en Rust, sur tous les systèmes) et les intègre au CSS. Sans image : un dégradé violet nuit.
+  floutée de la même image, alignée dessous), menus en verre, catégories PinDMs soulignées. Aucun flou calculé
+  en continu : les deux images sont préparées une fois, en Rust, et intégrées au CSS. Sans image : un dégradé
+  violet nuit.
+- **Page de réglages** (réglages Discord → Dionysos Glass, en français ou en anglais) : image, voile, teinte des
+  colonnes, flou et couleur d'accent, appliqués aussitôt. L'accent vient de l'image, du thème
+  [Omarchy](https://omarchy.org) en cours, ou de toi ; le texte des boutons reste lisible (contraste d'au moins 4,5).
+- **Mises à jour en un clic** : l'appli signale une nouvelle version, la télécharge, contrôle son SHA-256, l'installe
+  et se relance. Sous macOS et avec le `.deb`, elle ouvre la page de la version ; le paquet AUR se met à jour avec
+  ton assistant AUR.
 - Logo maison (`assets/logo/dionysos.svg`) : grappe de raisin en verre ; icônes générées par
   `scripts/gen-icons.sh` (appli, fenêtre, barre système, pastille « non lu »).
 
@@ -109,6 +117,15 @@ la vérifient avec `SHA256SUMS` et l'installent pour ton utilisateur seulement. 
 `dionysos-glass` et lanceur « Dionysos Glass » (liens `discord://`) ; sous macOS :
 `~/Applications/Dionysos Glass.app` ; sous Windows : une entrée du menu Démarrer. Vesktop n'est pas touché.
 
+**Debian, Ubuntu, Mint**, en paquet système (il pose lui-même le profil AppArmor) :
+
+```bash
+curl -fLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb
+sudo apt install ./dionysos-glass-amd64.deb
+```
+
+**Arch** : `yay -S dionysos-glass-bin` ([AUR](https://aur.archlinux.org/packages/dionysos-glass-bin)).
+
 ```bash
 bash install.sh --uninstall     # Linux / macOS : retire l'appli, garde tes réglages
 bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, Node + pnpm, git)
@@ -116,16 +133,17 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 
 ## Utilisation
 
-- **Image de fond** : `dionysos-glass --wallpaper <image>` (JPEG, PNG ou WebP), puis Ctrl+R dans l'appli ;
-  `--wallpaper none` revient au dégradé. Sous Windows : `& "$env:LOCALAPPDATA\Dionysos Glass\dionysos-glass.exe" --wallpaper <image>` (PowerShell) ; sous
-  macOS : `"~/Applications/Dionysos Glass.app/Contents/MacOS/dionysos-glass" --wallpaper <image>`.
-  Transparence : variables `--dg-shade` (voile du centre) et `--dg-frost-tint` (verre des colonnes) en
-  tête de `themes/dionysos-glass.css`.
+- **Apparence** : réglages Discord → **Dionysos Glass**. Tout est gardé dans `glass.json`, dans le dossier de l'appli
+  (`~/.config/dionysos-glass` sous Linux), à côté de ton image.
+- **En ligne de commande** (scripts, changement de thème) : `dionysos-glass --wallpaper <image>`, puis Ctrl+R dans
+  l'appli ; `--wallpaper none` revient au dégradé.
 - **Ajouter un plugin Vencord** (clone, git, Node et pnpm) : créer `vencord/userplugins/<nom>/index.ts`,
   puis `vencord/build.sh --install` et relancer l'appli. Ton build passe devant celui de l'appli. Le
   plugin témoin `dionysosGlass` montre la forme.
-- **Thème** : écrit au premier lancement dans le dossier de thèmes de l'appli
-  (`~/.config/dionysos-glass/themes` sous Linux), jamais écrasé ensuite ; désactivable dans les réglages Dorion.
+- **Thème** : l'appli écrit `dionysos-glass.css` dans son dossier de thèmes et le refait quand tes réglages ou l'appli
+  changent. Pour modifier le CSS à la main, copie-le sous un autre nom et choisis-le dans les réglages de Dorion.
+- **Mises à jour** : réglages Discord → Dionysos Glass → Rechercher une mise à jour. L'avis au lancement se coupe
+  dans les réglages de Dorion.
 - **Dépannage** (Linux) :
   - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` : coupe le bac à sable de Chromium ;
   - `DORION_DEBUG_PORT=9334 dionysos-glass` : outils de dev Chromium (CDP) ;
@@ -133,13 +151,17 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 
 ## Mettre à jour
 
-- **Versions** : pousser un tag `glass-<version>` ; [le workflow](.github/workflows/glass-release.yml)
-  compile Linux, Windows et macOS et publie la release avec ses `SHA256SUMS`.
-- **Vencord / Shelter** : changer le commit (et le sha256 pour Shelter) dans [`pins.env`](pins.env),
-  relire le diff de l'amont, puis compiler (`DIONYSOS_REBUILD_VENCORD=1 bash install.sh --from-source` en local).
+- **Versions** : augmenter [`VERSION`](VERSION), puis pousser le tag `glass-<VERSION>`. [Le workflow](.github/workflows/glass-release.yml)
+  compile Linux, Windows et macOS, installe et contrôle les paquets Linux sur un Ubuntu neuf, et seulement ensuite
+  publie la version avec ses `SHA256SUMS`. Sans tag (lancé à la main), il compile et contrôle sans publier.
+- **Vencord / Shelter** : chaque lundi, [la veille](.github/workflows/upstream-watch.yml) compile les dernières
+  versions dans l'appli, la contrôle sur un Ubuntu neuf et ouvre une pull request (une issue si le contrôle échoue).
+  Rien n'est intégré tout seul : relire d'abord le diff de l'amont. À la main : `python scripts/bump-pins.py`, qui
+  réécrit [`pins.env`](pins.env).
+- **AUR** : `packaging/aur/PKGBUILD` (version et sha256), une fois la version publiée.
 - **Plugins Shelter de Dorion** : `scripts/vendor-shelter-plugins.sh`, relire `git diff vendor/`,
   committer.
-- **Dorion** : `git fetch upstream --tags`, puis `git rebase <nouveau tag>` de la branche `glass`
+- **Dorion** : la veille ouvre une issue à chaque nouvelle version ; `git fetch upstream --tags`, puis `git rebase <nouveau tag>` de la branche `glass`
   (toujours le **tag**, pas le commit « Release »).
 
 ## Architecture
@@ -147,9 +169,10 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 ```
 src-tauri/                      Rust (Tauri 2 + tauri-runtime-cef), code de Dorion
   src/injection/client_mod.rs   Shelter, plugins et Vencord embarqués ; reprise réglages [modifié]
-  src/glass.rs                  thème glass : défaut au 1er lancement, --wallpaper       [nouveau]
-  src/main.rs                   options CEF : bac à sable, politique WebRTC              [modifié]
-  src/release.rs                mise à jour auto désactivée                              [modifié]
+  src/glass.rs                  thème glass : réglages, image, couleur d'accent          [nouveau]
+  src/main.rs                   options CEF : bac à sable                                [modifié]
+  src/webrtc_policy.rs          WebRTC limité à la route par défaut (profil CEF)         [nouveau]
+  src/release.rs                recherche de mise à jour, SHA-256, installation, relance [modifié]
   src/util/paths.rs             APP_DIR = dionysos-glass                                 [modifié]
   src/config.rs                 Vencord + thème glass par défaut                         [modifié]
 pins.env                        versions figées de Shelter et Vencord
@@ -159,17 +182,23 @@ scripts/gen-vendored-shelter.py     vérifie les sha256, génère l'intercepteur
 scripts/fetch-shelter.py        Shelter épinglé, sha256 vérifié (Python, tout système)
 scripts/dionysos-build.sh       Shelter → plugins → Vencord → binaire → CEF (compilation)
 vencord/build.sh                Vencord épinglé + userplugins → embarqué (--install : ton build)
-vencord/userplugins/            tes plugins Vencord
+vencord/userplugins/            tes plugins Vencord ; dionysosGlass est la page de réglages
+packaging/                      .deb (make-deb.sh, AppArmor) et AUR (PKGBUILD)
+VERSION                         version comparée à la dernière publiée
+scripts/bump-pins.py            derniers Vencord et Shelter dans pins.env
 themes/dionysos-glass.css       thème glass (source)
 assets/logo/dionysos.svg        logo ; scripts/gen-icons.sh régénère src-tauri/icons
 install.sh / install.ps1        installation en une commande (Linux, macOS / Windows)
-.github/workflows/glass-release.yml   compile les trois systèmes, release sur tag glass-*
+.github/workflows/glass-release.yml   compile et contrôle, publie sur tag glass-*
+.github/workflows/upstream-watch.yml  veille hebdomadaire : Vencord, Shelter, Dorion
+.github/smoke/check.mjs         contrôles faits dans l'appli installée
 ```
 
 Au lancement, le binaire Rust ouvre `https://discord.com/app` (CEF sous Linux, moteur du système ailleurs) et injecte,
 avant le code de Discord : l'intercepteur qui sert les plugins Shelter embarqués, Shelter, tes
 réglages Vencord s'il n'y en a pas encore, puis ton `browser.js`. Les CSS de Vencord et du thème
 sont ajoutées ensuite. Vérifié sous Linux : sur 1 059 requêtes au chargement, aucune vers les hôtes des mods.
+L'appli demande elle-même à GitHub le numéro de la dernière version, et ne télécharge rien sans ton clic.
 
 ## Limites connues
 
@@ -185,7 +214,8 @@ sont ajoutées ensuite. Vérifié sous Linux : sur 1 059 requêtes au chargement
   premier : caméra et partage d'écran n'arrivaient chez personne. Dionysos Glass retire H264 des codecs
   annoncés au serveur vocal quand le moteur ne l'encode pas : le serveur prend VP8. Corrigé en 7.1.0-r3 ;
   pas encore confirmé sur un vrai appel.
-- Fenêtre en XWayland. Bug Dorion ouvert sous Wayland natif sur les touches mortes (#542).
+- Fenêtre en XWayland, où les touches mortes marchent (`ê ô ë`, vérifié sous X11). Bug Dorion ouvert à leur sujet
+  sous Wayland natif (#542).
 - **Non encore vérifié** : un vrai appel vocal, le partage d'écran avec le bac à sable actif, et les
   versions Windows et macOS sur de vraies machines.
   Les captures du dépôt sont floutées (noms, avatars, icônes de serveurs).

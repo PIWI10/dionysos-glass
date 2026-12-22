@@ -411,6 +411,9 @@ fn main() {
       profiles::delete_profile,
       release::do_update,
       release::update_check,
+      release::glass_version,
+      glass::glass_state,
+      glass::glass_apply,
       #[cfg(feature = "rpc")]
       #[cfg(not(target_os = "macos"))]
       functionality::rpc::get_windows,

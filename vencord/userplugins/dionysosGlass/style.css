@@ -1,0 +1,90 @@
+.dg-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 640px;
+}
+
+.dg-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dg-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.dg-slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 4px 12px;
+    color: var(--text-default);
+}
+
+.dg-slider output {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.dg-slider input {
+    grid-column: 1 / -1;
+    width: 100%;
+    color-scheme: dark;
+    accent-color: var(--dg-accent-strong, var(--brand-500));
+    cursor: pointer;
+}
+
+.dg-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-normal);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-default);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.dg-choice:hover {
+    background: var(--background-mod-subtle);
+}
+
+.dg-choice[aria-checked="true"] {
+    background: var(--background-mod-strong);
+    border-color: var(--border-strong);
+    color: var(--text-strong);
+}
+
+.dg-choice:focus-visible,
+.dg-slider input:focus-visible {
+    outline: 2px solid var(--dg-accent, var(--brand-500));
+    outline-offset: 2px;
+}
+
+.dg-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+}
+
+.dg-custom {
+    position: relative;
+}
+
+.dg-custom input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}

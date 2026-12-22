@@ -8,3 +8,6 @@ vencord/build.sh --install   # recompile Vencord avec ces plugins (prioritaire),
 ```
 
 Doc des plugins : https://docs.vencord.dev/installing/custom-plugins/
+
+`dionysosGlass/` fait partie de l'appli : c'est la page de réglages « Dionysos Glass » (image, transparence, flou,
+couleur, mises à jour). Le retirer enlève cette page.

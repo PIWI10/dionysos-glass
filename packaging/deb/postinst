@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+# Ubuntu 23.10+ : sans profil, AppArmor bloque le bac à sable de Chromium. Les versions plus
+# anciennes ne connaissent pas la règle `userns` et n'en ont pas besoin.
+if [ "$1" = configure ] && [ -e /etc/apparmor.d/abi/4.0 ]; then
+  cp /usr/share/dionysos-glass/apparmor /etc/apparmor.d/dionysos-glass-deb
+  if command -v apparmor_parser >/dev/null; then
+    apparmor_parser -r /etc/apparmor.d/dionysos-glass-deb 2>/dev/null || true
+  fi
+fi

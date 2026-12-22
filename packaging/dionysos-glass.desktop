@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Dionysos Glass
+GenericName=Discord
+Comment=Discord in Rust with your own Vencord
+Exec=dionysos-glass %U
+Icon=dionysos-glass
+Terminal=false
+Categories=Network;InstantMessaging;
+Keywords=Discord;Vencord;Chat;Voice;
+MimeType=x-scheme-handler/discord;
+StartupWMClass=dionysos-glass

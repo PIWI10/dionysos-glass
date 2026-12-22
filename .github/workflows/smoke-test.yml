@@ -18,44 +18,27 @@ jobs:
         version: ['22.04', '24.04']
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: latest
-
       - name: Install, exactly as the README says
         run: curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
-
-      - name: Libraries missing on a bare system
-        run: |
-          ldd ~/.local/opt/dionysos-glass/dionysos-glass | grep "not found" | tee missing-libs.txt || true
-          echo "unprivileged user namespaces restricted by AppArmor: $(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || echo n/a)"
-
-      - name: Desktop libraries and a virtual screen
-        run: |
-          sudo apt-get update
-          # libxkbcommon-x11-0 : chargée à la volée par winit (ldd ne la voit pas) ; présente sur un Ubuntu de bureau.
-          sudo apt-get install -y xvfb libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libnss3 libgbm1 libxdo3 libxkbcommon-x11-0
-          ldd ~/.local/opt/dionysos-glass/dionysos-glass | grep "not found" || echo "no library missing"
-
-      - name: Run and check
-        env:
-          DORION_DEBUG_PORT: '9222'
-          # Pas de GPU sur la machine de test.
-          DORION_EXTRA_CEF_ARGS: disable-gpu
-        run: |
-          xvfb-run -a -s "-screen 0 1600x1000x24" ~/.local/bin/dionysos-glass > app.log 2>&1 &
-          node .github/smoke/check.mjs 9222 screenshot-ubuntu-${{ matrix.version }}.png
-          if grep -q "WITHOUT the sandbox" app.log; then echo "✗ running without Chromium's sandbox"; exit 1; fi
-          echo "✓ Chromium sandbox on (AppArmor profile: $(test -f /etc/apparmor.d/dionysos-glass && echo installed || echo not needed))"
-
-      - uses: actions/upload-artifact@v7
-        if: always()
+      - uses: ./.github/actions/smoke-linux
         with:
-          name: smoke-ubuntu-${{ matrix.version }}
-          path: |
-            screenshot-*.png
-            missing-libs.txt
-            app.log
+          command: ~/.local/bin/dionysos-glass
+          name: ubuntu-${{ matrix.version }}
+
+  deb:
+    name: Ubuntu 24.04 (.deb)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the published .deb
+        run: |
+          curl -fsSLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb
+          sudo apt-get update -q
+          sudo apt-get install -y -q ./dionysos-glass-amd64.deb
+      - uses: ./.github/actions/smoke-linux
+        with:
+          command: dionysos-glass
+          name: ubuntu-24.04-deb
 
   windows:
     name: Windows
