@@ -24,8 +24,17 @@ Start-Process $Setup '/S' -Wait
 if (-not (Test-Path $exe)) { throw "not installed: $exe" }
 
 # Premier lancement : l'appli écrit ses réglages et cherche une mise à jour sur GitHub.
+$answered = 'est à jour|Mise à jour disponible|status client error \((403|429)'
 $first = Start-Process $exe -PassThru
-Wait-For 'first start, update check answered' 240 { (Read-Log) -match 'est à jour|Mise à jour disponible|status client error \((403|429)' }
+for ($i = 0; $i -lt 90 -and (Read-Log) -notmatch $answered; $i += 3) { Start-Sleep 3 }
+if ((Read-Log) -notmatch $answered) {
+  # Réseau d'une machine neuve, ou Discord qui répond 502 (1 fois sur 48 mesurées) : un second essai, signalé.
+  Write-Host '::warning::Discord did not load on the first start, trying once more'
+  Get-Process dionysos-glass, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
+  Start-Sleep 3
+  $first = Start-Process $exe -PassThru
+}
+Wait-For 'first start, update check answered' 240 { (Read-Log) -match $answered }
 Copy-Item $appLog first-start.log
 Get-Process dionysos-glass | Stop-Process -Force
 Start-Sleep 5
