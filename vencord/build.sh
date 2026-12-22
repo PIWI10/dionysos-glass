@@ -30,7 +30,8 @@ git -C "$src" checkout -q --force --detach "$VENCORD_COMMIT"
 rm -rf "$src/src/userplugins"
 mkdir -p "$src/src/userplugins"
 for plugin in "$here"/userplugins/*/; do
-  [ -d "$plugin" ] && cp -R "$plugin" "$src/src/userplugins/"
+  # Sans la barre finale : avec elle, le cp de macOS copie le contenu du dossier, pas le dossier.
+  [ -d "$plugin" ] && cp -R "${plugin%/}" "$src/src/userplugins/"
 done
 
 (cd "$src" && pnpm install --frozen-lockfile --silent && pnpm buildWebStandalone >/dev/null)

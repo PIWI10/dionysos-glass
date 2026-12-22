@@ -50,5 +50,5 @@ js = f"""/* Généré par scripts/gen-vendored-shelter.py : ne pas modifier à l
   }};
 }})();
 """
-out.write_text(js, encoding="utf-8", newline="\n")
+out.write_bytes(js.encode("utf-8"))
 print(f"✓ {len(files)} fichiers de plugins Shelter embarqués ({', '.join(sorted(hosts))})")

@@ -10,10 +10,11 @@
 //! - Paquet .deb : il n'y a pas de dépôt apt, l'alerte ouvre donc la page de la version. Autres
 //!   paquets (AUR…) et dossiers de compilation : rien, le gestionnaire de paquets s'en charge.
 
-use std::{
-  path::{Path, PathBuf},
-  sync::atomic::{AtomicBool, Ordering},
-};
+#[cfg(target_os = "linux")]
+use std::path::Path;
+#[cfg(not(target_os = "macos"))]
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use sha2::{Digest, Sha256};
 
