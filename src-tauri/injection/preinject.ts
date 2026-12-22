@@ -1,6 +1,6 @@
 import { badPostMessagePatch, proxyFetch, proxyXHR, proxyAddEventListener, proxyOpen, proxyNotification } from './shared/recreate'
 import { extraCssChangeWatch, safemodeTimer, typingAnim } from './shared/ui'
-import { cssSanitize, fetchImage, isJson, waitForApp, waitForElm, saferEval, timeout } from './shared/util'
+import { cssSanitize, fetchImage, isJson, waitForApp, waitForDom, waitForElm, saferEval, timeout } from './shared/util'
 import { waitForElmEx } from './shared/wait_elm'
 import { configureDisplayMedia } from './shared/display_media'
 import { focusGuard } from './shared/focus_guard'
@@ -51,7 +51,9 @@ window.Dorion = {
   proxyOpen()
 
   const platform = await window.__TAURI__.core.invoke('get_platform')
-  document.documentElement.setAttribute('data-dorion-platform', platform)
+  // Dionysos Glass : la réponse peut arriver avant l'élément <html> (vu sous Windows) ; l'exception
+  // arrêtait toute l'injection : Discord s'ouvrait sans Vencord, ni thème, ni réglages.
+  waitForDom().then(() => document.documentElement.setAttribute('data-dorion-platform', platform))
 
   if (platform === 'linux') {
     focusGuard()
@@ -137,6 +139,7 @@ async function init() {
 
   const version = await app.getVersion()
 
+  await waitForDom()
   await displayLoadingTop()
 
   // Start the safemode timer

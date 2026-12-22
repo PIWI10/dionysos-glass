@@ -5,6 +5,11 @@ name: Glass release
 
 on:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: 'Build the macOS package too'
+        type: boolean
+        default: false
   push:
     tags:
       - 'glass-*'
@@ -27,17 +32,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: linux-x86_64
-            platform: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-          - name: windows-x64
-            platform: windows-latest
-            target: x86_64-pc-windows-msvc
-          - name: macos-arm64
-            # macos-latest attendait souvent plus de 15 min une machine (annulé) ; macos-14 n'existe plus.
-            platform: macos-15
-            target: aarch64-apple-darwin
+        # macOS : seulement sur un tag ou sur demande (une machine se fait attendre jusqu'à 15 min).
+        include: >-
+          ${{ fromJSON((github.event_name == 'push' || inputs.macos) && '[
+          {"name":"linux-x86_64","platform":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu"},
+          {"name":"windows-x64","platform":"windows-latest","target":"x86_64-pc-windows-msvc"},
+          {"name":"macos-arm64","platform":"macos-15","target":"aarch64-apple-darwin"}]' || '[
+          {"name":"linux-x86_64","platform":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu"},
+          {"name":"windows-x64","platform":"windows-latest","target":"x86_64-pc-windows-msvc"}]') }}
 
     steps:
       - uses: actions/checkout@v7
