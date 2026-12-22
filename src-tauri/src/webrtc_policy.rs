@@ -78,5 +78,7 @@ pub fn pin(identifier: &str, data_directory: &Path) {
   profiles.dedup();
   for profile in profiles {
     pin_in(&profile);
+    // Les dossiers créés par une version précédente étaient lisibles par les autres comptes.
+    let _ = fs::set_permissions(&profile, fs::Permissions::from_mode(0o700));
   }
 }

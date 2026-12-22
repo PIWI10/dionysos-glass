@@ -3,9 +3,6 @@ pub const APP_DIR: &str = "dionysos-glass";
 
 use std::{fs, path::PathBuf};
 
-use tauri::Manager;
-use tauri::path::BaseDirectory;
-
 use crate::config::{default_config, get_config};
 use crate::{args, log};
 
@@ -63,14 +60,6 @@ pub fn get_config_file() -> PathBuf {
   }
 
   config_file
-}
-
-#[allow(dead_code)] // Dionysos Glass : servait aux mises à jour de Dorion
-pub fn config_is_local() -> bool {
-  let current_exe = std::env::current_exe().unwrap_or_default();
-  let local_config_dir = current_exe.parent().unwrap().join("config.json");
-
-  fs::metadata(local_config_dir).is_ok()
 }
 
 pub fn get_plugin_dir() -> std::path::PathBuf {
@@ -257,22 +246,6 @@ pub fn get_cef_data_dir() -> PathBuf {
   create_if_not_exists(&dir);
 
   dir
-}
-
-#[allow(dead_code)] // Dionysos Glass : servait aux mises à jour de Dorion
-pub fn updater_dir(win: &tauri::WebviewWindow<crate::Runtime>) -> PathBuf {
-  let current_exe = std::env::current_exe().unwrap_or_default();
-
-  if is_portable() {
-    // This is a portable install, so we can use the local dir
-    return current_exe.parent().unwrap().join("updater");
-  }
-
-  win
-    .app_handle()
-    .path()
-    .resolve(PathBuf::from("updater"), BaseDirectory::Resource)
-    .unwrap_or_default()
 }
 
 #[cfg(feature = "rpc")]

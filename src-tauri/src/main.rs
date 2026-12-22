@@ -542,7 +542,9 @@ fn main() {
         "".to_string()
       } else {
         // Preinject is bundled with "use strict" so we put it in it's own function to prevent potential client mod issues
-        format!("console.log(window.location);if(window.__DORION_INIT__) {{throw new Error('Dorion already began initializing');}} window.__DORION_INIT__ = true; {preinject};{client_mods}")
+        // Dionysos Glass : seulement dans les pages de Discord (et ses fenêtres détachées, about:blank). Un autre
+        // site ouvert dans la fenêtre recevait Vencord, Shelter et une copie des réglages.
+        format!("if(!/(^|\\.)discord\\.com$/.test(location.hostname) && location.protocol !== 'about:') {{throw new Error('Dionysos Glass: not a Discord page');}} console.log(window.location);if(window.__DORION_INIT__) {{throw new Error('Dorion already began initializing');}} window.__DORION_INIT__ = true; {preinject};{client_mods}")
       };
 
       if !init_script.is_empty() {

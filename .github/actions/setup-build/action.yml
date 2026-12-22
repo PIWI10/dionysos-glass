@@ -42,7 +42,6 @@ runs:
       with:
         path: |
           src-tauri/target
-          updater/target
           src-tauri/html
           src-tauri/injection/postinject_min.js
           src-tauri/injection/preinject_min.js
