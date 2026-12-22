@@ -94,7 +94,7 @@ On Windows and macOS the app uses the system webview (WebView2, WebKit), as Dori
 |---|---|---|---|
 | Linux x86_64 | CEF (Chromium 146), bundled | `install.sh`, `.deb`, AUR | used by the author (Arch); **tested** on fresh Ubuntu 22.04 and 24.04 |
 | Windows 10/11 x64 | WebView2 (Edge) | NSIS installer, `install.ps1` | **tested** on a fresh Windows (Server 2025) |
-| macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | built by CI, **not tried yet** |
+| macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | still the 7.1.0 build (no settings page or updates yet), **not tried yet** |
 
 Tests: [the smoke test](.github/workflows/smoke-test.yml) installs the latest release with the commands
 below on fresh GitHub machines, starts it and checks it: Discord page, Shelter, Vencord, theme, network used by
