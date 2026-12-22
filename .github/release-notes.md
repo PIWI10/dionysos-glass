@@ -37,6 +37,5 @@ Or download the file for your system below and check it against `SHA256SUMS`.
 | `dionysos-glass-windows-x64-setup.exe` | Windows 10/11 x64 (WebView2) |
 | `dionysos-glass-macos-arm64.dmg` | macOS on Apple Silicon (system WebKit) |
 
-> The Windows build is checked on a fresh Windows machine; the macOS file, when present, is still the 7.1.0
-> build and has not been tried on a real Mac yet.
+> The Windows build is checked on a fresh Windows machine, the macOS build was tried on a real Mac (M6, macOS 27.3).
 > They are not signed: expect a SmartScreen warning on Windows and a Gatekeeper warning on macOS.

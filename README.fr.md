@@ -61,7 +61,7 @@ Sous Windows et macOS, l'appli utilise le moteur web du système (WebView2, WebK
 |---|---|---|---|
 | Linux x86_64 | CEF (Chromium 158), embarqué | `install.sh`, `.deb`, AUR | utilisé par l'auteur (Arch) ; **testé** sur Ubuntu 22.04 et 24.04 neufs |
 | Windows 10/11 x64 | WebView2 (Edge) | installeur NSIS, `install.ps1` | **testé** sur un Windows neuf (Server 2025) |
-| macOS (Apple Silicon) | WebKit du système | `.dmg`, installé par `install.sh` | encore la version 7.1.0 (sans page de réglages ni mises à jour), **pas encore essayé** |
+| macOS (Apple Silicon) | WebKit du système | `.dmg`, installé par `install.sh` | **testé** sur un vrai Mac (M6, macOS 27.3) ; les mises à jour ouvrent la page de la version |
 
 Tests : [le smoke test](.github/workflows/smoke-test.yml) installe la dernière version avec les commandes
 ci-dessous sur des machines GitHub neuves, la lance et la vérifie : page Discord, Shelter, Vencord, thème, réseau
@@ -192,7 +192,7 @@ packaging/                      .deb (make-deb.sh, AppArmor) et AUR (PKGBUILD)
 VERSION                         version comparée à la dernière publiée
 scripts/bump-pins.py            derniers Vencord, Shelter et Chromium dans pins.env
 themes/dionysos-glass.css       thème glass (source)
-assets/logo/dionysos.svg        logo ; scripts/gen-icons.sh régénère src-tauri/icons
+assets/logo/dionysos.svg        logo ; scripts/gen-icons.sh régénère src-tauri/icons (icône Mac : gen-macos-icon.sh)
 install.sh / install.ps1        installation en une commande (Linux, macOS / Windows)
 .github/workflows/glass-release.yml   compile et contrôle, publie sur tag glass-*
 .github/workflows/upstream-watch.yml  veille hebdomadaire : Vencord, Shelter, Chromium, Dorion
@@ -226,7 +226,8 @@ L'appli demande elle-même à GitHub le numéro de la dernière version, et ne t
 - Fenêtre en XWayland, où les touches mortes marchent (`ê ô ë`, vérifié sous X11). Bug Dorion ouvert à leur sujet
   sous Wayland natif (#542).
 - **Non encore vérifié** : un vrai appel avec caméra et Tailscale allumé, le partage d'écran avec le bac à sable
-  actif, les appels sous Windows, et tout sur un vrai Mac.
+  actif, les appels sous Windows, le micro et la caméra sur Mac (la vidéo entre un Mac et un PC passe, dans les deux
+  sens, en H264 et en VP8).
   Les captures du dépôt sont floutées (noms, avatars, icônes de serveurs).
 
 ## Pourquoi pas webapps-rs (WebKitGTK)

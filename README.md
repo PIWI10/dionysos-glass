@@ -96,7 +96,7 @@ On Windows and macOS the app uses the system webview (WebView2, WebKit), as Dori
 |---|---|---|---|
 | Linux x86_64 | CEF (Chromium 158), bundled | `install.sh`, `.deb`, AUR | used by the author (Arch); **tested** on fresh Ubuntu 22.04 and 24.04 |
 | Windows 10/11 x64 | WebView2 (Edge) | NSIS installer, `install.ps1` | **tested** on a fresh Windows (Server 2025) |
-| macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | still the 7.1.0 build (no settings page or updates yet), **not tried yet** |
+| macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | **tested** on a real Mac (M6, macOS 27.3); updates open the release page |
 
 Tests: [the smoke test](.github/workflows/smoke-test.yml) installs the latest release with the commands
 below on fresh GitHub machines, starts it and checks it: Discord page, Shelter, Vencord, theme, network used by
@@ -223,7 +223,7 @@ packaging/                      .deb (make-deb.sh, AppArmor) and AUR (PKGBUILD)
 VERSION                         version compared with the latest release
 scripts/bump-pins.py            latest Vencord, Shelter and Chromium into pins.env
 themes/dionysos-glass.css       glass theme (source)
-assets/logo/dionysos.svg        logo; scripts/gen-icons.sh rebuilds src-tauri/icons
+assets/logo/dionysos.svg        logo; scripts/gen-icons.sh rebuilds src-tauri/icons (Mac icon: gen-macos-icon.sh)
 install.sh / install.ps1        one-command install (Linux, macOS / Windows)
 .github/workflows/glass-release.yml   builds and checks, release on glass-* tags
 .github/workflows/upstream-watch.yml  weekly watch: Vencord, Shelter, Chromium, Dorion
@@ -255,7 +255,7 @@ the number of the latest version, and downloads nothing until you click.
 - The window runs under XWayland, where dead keys work (`ê ô ë`, checked on X11). Dorion has an open bug about them
   on native Wayland (#542).
 - **Not checked yet**: a real voice call with camera and Tailscale on, screen sharing with the sandbox on, calls on
-  Windows, and anything on a real Mac. The screenshots in this repository are blurred (names, avatars, server icons).
+  Windows, microphone and camera on a Mac (video between a Mac and a PC works, both ways, in H264 and VP8). The screenshots in this repository are blurred (names, avatars, server icons).
 
 ## Why not webapps-rs (WebKitGTK)
 
