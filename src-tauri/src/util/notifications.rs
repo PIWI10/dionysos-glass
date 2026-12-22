@@ -3,7 +3,7 @@ use std::sync::atomic::Ordering;
 use crate::{
   functionality::tray::{TRAY_STATE, TrayIcon, set_tray_icon},
   log,
-  util::http::blocking_client,
+  util::http::page_get_blocking,
   util::window_helpers::ultrashow,
 };
 use tauri::Manager;
@@ -33,16 +33,25 @@ pub fn send_notification(
     let _ = win.request_user_attention(Some(tauri::UserAttentionType::Informational));
   }
 
-  // Write the result of the icon
   let app = win.app_handle();
+
+  // Dionysos Glass : hors Windows, c'est l'icône de l'appli qui est affichée ; rien à télécharger.
+  #[cfg(not(target_os = "windows"))]
+  let icon = {
+    drop(icon);
+    String::new()
+  };
 
   if icon.trim().is_empty() {
     send_notification_internal(app, title, body, String::new(), additional_data);
     return;
   }
 
-  let client = blocking_client();
-  let mut res = match client.get(icon).send() {
+  let Some(request) = page_get_blocking(&icon) else {
+    send_notification_internal(app, title, body, String::new(), additional_data);
+    return;
+  };
+  let mut res = match request.send() {
     Ok(res) => res,
     Err(e) => {
       log!("Failed to fetch notification icon: {:?}", e);
@@ -121,10 +130,19 @@ fn send_notification_internal_other(
 
   let win = app.get_webview_window("main");
 
+  // Dionysos Glass : le texte vient des messages reçus. Sans échappement, le bureau interpréterait
+  // leurs balises (lien, mise en forme, image distante qui révèle l'adresse IP).
+  #[cfg(target_os = "linux")]
+  let body = if notify_rust::get_capabilities().is_ok_and(|c| c.iter().any(|c| c == "body-markup")) {
+    escape_markup(&body)
+  } else {
+    body
+  };
+
   match Notification::new()
     .summary(&title)
     .body(&body)
-    .icon("dorion")
+    .icon("dionysos-glass")
     .timeout(Timeout::Milliseconds(5000))
     .action("default", "default")
     .show()
@@ -363,5 +381,18 @@ pub fn open_notification_data(
         ))
         .unwrap_or_default();
     }
+  }
+}
+
+#[cfg(target_os = "linux")]
+fn escape_markup(text: &str) -> String {
+  text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+  #[test]
+  fn message_text_is_not_markup() {
+    assert_eq!(super::escape_markup("<img src=\"http://x\"> & co"), "&lt;img src=\"http://x\"&gt; &amp; co");
   }
 }

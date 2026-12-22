@@ -394,7 +394,6 @@ fn main() {
       css_preprocess::clear_css_cache,
       css_preprocess::localize_imports,
       js_preprocess::localize_all_js,
-      local_html::get_index,
       local_html::get_extra_css,
       notifications::notification_count,
       notifications::send_notification,
@@ -412,6 +411,7 @@ fn main() {
       release::do_update,
       release::update_check,
       release::glass_version,
+      release::glass_update_status,
       glass::glass_state,
       glass::glass_apply,
       #[cfg(feature = "rpc")]

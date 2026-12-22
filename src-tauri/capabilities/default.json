@@ -41,10 +41,14 @@
       "allow": [
         {
           "url": "https://**/*"
-        },
-        {
-          "url": "http://**/*"
         }
+      ],
+      "deny": [
+        { "url": "https://localhost/*" },
+        { "url": "https://127.*/*" },
+        { "url": "https://10.*/*" },
+        { "url": "https://192.168.*/*" },
+        { "url": "https://169.254.*/*" }
       ]
     },
     "dorion-commands"

@@ -1,5 +1,5 @@
 import { badPostMessagePatch, proxyFetch, proxyXHR, proxyAddEventListener, proxyOpen, proxyNotification } from './shared/recreate'
-import { extraCssChangeWatch, safemodeTimer, typingAnim } from './shared/ui'
+import { extraCssChangeWatch } from './shared/ui'
 import { cssSanitize, fetchImage, isJson, waitForApp, waitForDom, waitForElm, saferEval, timeout } from './shared/util'
 import { waitForElmEx } from './shared/wait_elm'
 import { configureDisplayMedia } from './shared/display_media'
@@ -116,7 +116,7 @@ window.Dorion = {
 })()
 
 async function init() {
-  const { event, app } = window.__TAURI__
+  const { event } = window.__TAURI__
   const { invoke } = window.__TAURI__.core
   const config = await invoke('read_config_file')
 
@@ -137,22 +137,7 @@ async function init() {
 
   await invoke('load_plugins')
 
-  const version = await app.getVersion()
-
   await waitForDom()
-  await displayLoadingTop()
-
-  // Start the safemode timer
-  safemodeTimer(
-    document.querySelector('#safemode') as HTMLDivElement
-  )
-
-  updateOverlay({
-    subtitle: `Made with ❤️ by SpikeHD - v${version}`,
-    midtitle: 'Localizing JS imports...'
-  })
-
-  typingAnim()
 
   // Discord Web depends on the `beforeunload` event being dispatched by the browser when
   // a tab is closed. However, this event is not triggered by the Webview so we need to
@@ -166,59 +151,14 @@ async function init() {
   event.listen('beforeunload', dispatchBeforeUnload)
   event.listen(event.TauriEvent.WINDOW_CLOSE_REQUESTED, dispatchBeforeUnload)
 
-  // Start the loading_log event listener
-  const logUnlisten = await event.listen('loading_log', (event: TauriEvent) => {
-    const log = event.payload as string
-
-    updateOverlay({
-      logs: log
-    })
-  })
-
   let themeJs = await handleClientModThemeInjection()
   themeJs += await handleThemeInjection()
-
-  updateOverlay({
-    midtitle: 'Getting injection JS...'
-  })
 
   const injectionJs = await invoke('get_injection_js', {
     themeJs,
   })
 
   saferEval(injectionJs)
-
-  updateOverlay({
-    midtitle: 'Done!'
-  })
-
-  // Remove loading container
-  const loadingContainer = document.querySelector('#loadingContainer') as HTMLDivElement
-  loadingContainer.style.opacity = '0'
-
-  setTimeout(() => {
-    loadingContainer?.remove()
-  }, 200)
-
-  // Unlisten from the log event
-  logUnlisten()
-}
-
-/**
- * Nasty helper function _for updating the text on the overlay
- */
-async function updateOverlay(toUpdate: Record<string, string>) {
-  const midtitle = document.getElementById('#midtitle')
-  const subtitle = document.getElementById('#subtitle')
-  const safemode = document.getElementById('#safemode')
-  const logs = document.getElementById('#logContainer')
-
-  for (const [key, value] of Object.entries(toUpdate)) {
-    if (key === 'midtitle' && midtitle) midtitle.innerHTML = value
-    if (key === 'subtitle' && subtitle) subtitle.innerHTML = value
-    if (key === 'safemode' && safemode) safemode.innerHTML = value
-    if (key === 'logs' && logs) logs.innerHTML = value
-  }
 }
 
 function styleString(contents: string, className: string) {
@@ -243,16 +183,8 @@ async function handleThemeInjection() {
 
   if (!window.__DORION_CONFIG__?.themes || window.__DORION_CONFIG__?.themes.length === 0) return ''
 
-  updateOverlay({
-    midtitle: 'Loading theme CSS...'
-  })
-
   // Get the initial theme
   const themeContents = await invoke('get_themes').catch(e => console.error(e)) || ''
-
-  updateOverlay({
-    midtitle: 'Localizing CSS imports...'
-  })
 
   // Create a "name" for the "theme" (or combo) based on the retrieved enabled theme list
   const themeNames = await invoke('get_enabled_themes').catch(e => console.error(e)) || []
@@ -275,32 +207,8 @@ async function handleClientModThemeInjection() {
   ts.id = 'dorion-client-mods-themes'
   document.body.appendChild(ts)
 
-  updateOverlay({
-    midtitle: 'Loading client mod theme CSS...'
-  })
-
   // Get the initial theme
   const themeContents = await invoke('load_mods_css')
 
   return styleString(themeContents, 'dorion-client-mods-themes')
-}
-
-/**
- * Display the splashscreen
- */
-async function displayLoadingTop() {
-  const { invoke } = window.__TAURI__.core
-  const html = await invoke('get_index')
-  const loadingContainer = document.createElement('div') satisfies HTMLDivElement
-  loadingContainer.id = 'loadingContainer'
-  loadingContainer.innerHTML = html
-
-  loadingContainer.style.zIndex = '99999'
-  loadingContainer.style.position = 'absolute'
-  loadingContainer.style.top = '0'
-  loadingContainer.style.left = '0'
-  loadingContainer.style.width = '100vw'
-  loadingContainer.style.height = '100vh'
-
-  document.body.appendChild(loadingContainer)
 }

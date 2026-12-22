@@ -11,7 +11,7 @@ use tauri::{Emitter, Listener};
 use window_titles::ConnectionTrait;
 
 use crate::{
-  config::get_config, log, util::http::blocking_client, util::paths::custom_detectables_path,
+  config::get_config, log, util::http::page_get_blocking, util::paths::custom_detectables_path,
 };
 
 // We keep track of this A) To not spam enable and B) to allow for the user to manually disable without it being re-enabled automatically
@@ -67,8 +67,8 @@ pub fn start_rpc_server(win: tauri::WebviewWindow<crate::Runtime>) {
     std::env::set_var("RSRPC_LOGS_ENABLED", "1")
   };
 
-  let detectable = match blocking_client()
-    .get("https://discord.com/api/v9/applications/detectable")
+  let detectable = match page_get_blocking("https://discord.com/api/v9/applications/detectable")
+    .expect("valid address")
     .send()
   {
     Ok(resp) => match resp.text() {

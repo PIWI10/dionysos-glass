@@ -45,3 +45,4 @@ scripts/fetch-cef/target/
 vencord/.src/
 src-tauri/injection/vendored_shelter.js
 src-tauri/injection/vencord/
+src-tauri/.cef-runtime/

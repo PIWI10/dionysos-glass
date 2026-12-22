@@ -17,7 +17,9 @@ jobs:
       matrix:
         version: ['22.04', '24.04']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Install, exactly as the README says
         run: curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
       - uses: ./.github/actions/smoke-linux
@@ -29,7 +31,9 @@ jobs:
     name: Ubuntu 24.04 (.deb)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Install the published .deb
         run: |
           curl -fsSLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb
@@ -44,10 +48,13 @@ jobs:
     name: Windows
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: latest
+          package-manager-cache: false
 
       - name: Install, exactly as the README says
         shell: pwsh
@@ -100,7 +107,7 @@ jobs:
           Get-ChildItem $env:APPDATA\dionysos-glass -Recurse -ErrorAction SilentlyContinue | Select-Object FullName | Format-Table | Out-String
           Copy-Item "$env:APPDATA\dionysos-glass\logs\latest.log" app.log -ErrorAction SilentlyContinue
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: smoke-windows

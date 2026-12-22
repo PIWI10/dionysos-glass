@@ -39,6 +39,8 @@ const FROST_BRIGHTNESS: f32 = 0.58;
 const FROST_SATURATION: f32 = 1.10;
 /// Taille maximale d'une image envoyée par la page de réglages.
 const PICTURE_MAX_BYTES: usize = 40 * 1024 * 1024;
+/// Et nombre maximal de pixels (une photo de 100 Mpx passe).
+const PICTURE_MAX_PIXELS: u64 = 110_000_000;
 
 /// Violet du logo : l'accent sans image, ou quand l'image n'a pas de couleur franche.
 const VIOLET: (f32, f32) = (262.1, 0.833);
@@ -128,7 +130,14 @@ fn write_atomic(path: &PathBuf, content: &[u8]) -> Result<(), String> {
 
 fn decode(bytes: &[u8]) -> Result<DynamicImage, String> {
   // Le format est deviné d'après le contenu : un fichier sans extension marche aussi.
-  image::load_from_memory(bytes).map_err(|e| format!("Cannot decode this picture: {e}"))
+  let error = |e: image::ImageError| format!("Cannot decode this picture: {e}");
+  let reader = || image::ImageReader::new(Cursor::new(bytes)).with_guessed_format().map_err(|e| error(e.into()));
+  // Un fichier de 30 Ko peut annoncer 16 000 × 16 000 pixels et prendre plus d'un gigaoctet.
+  let (w, h) = reader()?.into_dimensions().map_err(error)?;
+  if u64::from(w) * u64::from(h) > PICTURE_MAX_PIXELS {
+    return Err(format!("This picture is too large: {w} × {h} pixels"));
+  }
+  reader()?.decode().map_err(error)
 }
 
 // ---------------------------------------------------------------- couleurs
@@ -352,7 +361,12 @@ fn save(settings: &GlassSettings, picture: Option<&[u8]>) -> Result<String, Stri
 /// réglages. Ne touche jamais à un fichier que nous n'avons pas généré.
 pub fn ensure_theme() {
   let first_time = !settings_path().exists();
-  let current = fs::read_to_string(theme_path()).ok();
+  let current = match fs::read_to_string(theme_path()) {
+    Ok(css) => Some(css),
+    Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+    // Fichier illisible (autre encodage, droits) : ce n'est pas le nôtre.
+    Err(e) => return log!("Thème laissé tel quel : {e}"),
+  };
   if let Some(css) = &current
     && !OUR_HEADERS.iter().any(|h| css.starts_with(h))
   {
@@ -450,7 +464,7 @@ pub async fn glass_apply(settings: GlassSettings, picture: Option<String>) -> Re
     let picture = match picture {
       None => None,
       Some(p) if p.is_empty() => Some(None),
-      Some(p) if p.len() > PICTURE_MAX_BYTES => return Err("This picture is too large (40 MB at most)".into()),
+      Some(p) if p.len() / 4 * 3 > PICTURE_MAX_BYTES => return Err("This picture is too large (40 MB at most)".into()),
       Some(p) => Some(Some(STANDARD.decode(p).map_err(|e| format!("Unreadable picture: {e}"))?)),
     };
     store(&settings.sane(), picture)
@@ -471,6 +485,14 @@ mod tests {
     let mut buf = Cursor::new(Vec::new());
     img.write_to(&mut buf, image::ImageFormat::Png).unwrap();
     buf.into_inner()
+  }
+
+  #[test]
+  fn a_tiny_file_cannot_claim_a_huge_picture() {
+    let mut huge = Cursor::new(Vec::new());
+    DynamicImage::ImageLuma8(image::GrayImage::new(12_000, 12_000)).write_to(&mut huge, image::ImageFormat::Png).unwrap();
+    assert!(decode(huge.get_ref()).unwrap_err().contains("too large"));
+    assert!(decode(&png(&solid(1, 2, 3))).is_ok());
   }
 
   #[test]

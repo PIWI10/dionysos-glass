@@ -10,11 +10,14 @@
 //! - Paquet .deb : il n'y a pas de dépôt apt, l'alerte ouvre donc la page de la version. Autres
 //!   paquets (AUR…) et dossiers de compilation : rien, le gestionnaire de paquets s'en charge.
 
-use std::path::{Path, PathBuf};
+use std::{
+  path::{Path, PathBuf},
+  sync::atomic::{AtomicBool, Ordering},
+};
 
 use sha2::{Digest, Sha256};
 
-use crate::{log, util::http::async_client};
+use crate::{log, util::http::update_client};
 
 const FEED: &str = "https://api.github.com/repos/PIWI10/dionysos-glass/releases/latest";
 const PAGE: &str = "https://github.com/PIWI10/dionysos-glass/releases/latest";
@@ -62,11 +65,18 @@ fn expected_sum<'a>(sums: &'a str, file: &str) -> Option<&'a str> {
   })
 }
 
+/// DIONYSOS_UPDATE_FEED : autre source, pour les tests (seul cas où HTTP est accepté).
+fn test_feed() -> Option<String> {
+  std::env::var("DIONYSOS_UPDATE_FEED").ok()
+}
+
+fn client() -> reqwest::Client {
+  update_client(test_feed().is_none())
+}
+
 async fn latest() -> Res<Option<Release>> {
-  // DIONYSOS_UPDATE_FEED : autre source, pour les tests.
-  let feed = std::env::var("DIONYSOS_UPDATE_FEED").unwrap_or_else(|_| FEED.into());
-  let text = async_client()
-    .get(feed)
+  let text = client()
+    .get(test_feed().unwrap_or_else(|| FEED.into()))
     .header("User-Agent", "dionysos-glass")
     .send()
     .await?
@@ -157,7 +167,7 @@ pub fn glass_version() -> &'static str {
 }
 
 async fn download(url: &str) -> Res<Vec<u8>> {
-  let response = async_client().get(url).header("User-Agent", "dionysos-glass").send().await?.error_for_status()?;
+  let response = client().get(url).header("User-Agent", "dionysos-glass").send().await?.error_for_status()?;
   Ok(response.bytes().await?.to_vec())
 }
 
@@ -222,7 +232,11 @@ fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> 
 
 #[cfg(target_os = "windows")]
 fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> {
-  let setup: PathBuf = std::env::temp_dir().join(ASSET);
+  // Dossier neuf : un installeur lancé depuis %TEMP% chargerait une DLL qu'un autre programme y a posée.
+  let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos();
+  let dir = std::env::temp_dir().join(format!("dionysos-glass-{stamp}"));
+  std::fs::create_dir(&dir)?;
+  let setup: PathBuf = dir.join(ASSET);
   std::fs::write(&setup, package)?;
   // Installeur NSIS de Tauri : /P = barre de progression seule, /R = relance l'appli à la fin.
   std::process::Command::new(&setup).args(["/P", "/R", "/UPDATE"]).spawn()?;
@@ -250,14 +264,35 @@ async fn update(app: &tauri::AppHandle<crate::Runtime>) -> Res<()> {
 
 /// `to_update` vient de la fenêtre de Dorion ; seule notre version peut être installée.
 #[tauri::command]
-pub async fn do_update(app: tauri::AppHandle<crate::Runtime>, to_update: Vec<String>) {
-  if to_update.is_empty() {
-    return;
+pub async fn do_update(app: tauri::AppHandle<crate::Runtime>, to_update: Vec<String>) -> Result<(), String> {
+  // La fenêtre de Dorion et la page de réglages peuvent la demander toutes les deux : une seule à la fois.
+  static RUNNING: AtomicBool = AtomicBool::new(false);
+  if to_update.is_empty() || RUNNING.swap(true, Ordering::SeqCst) {
+    return Ok(());
   }
-  if let Err(e) = update(&app).await {
+  let result = update(&app).await;
+  RUNNING.store(false, Ordering::SeqCst);
+  result.map_err(|e| {
     log!("Mise à jour impossible : {e}");
     // L'appli en place marche toujours : on propose la page de téléchargement.
     let _ = open::that(PAGE);
+    e.to_string()
+  })
+}
+
+/// Pour la page de réglages : « available », « none » ou « managed » (gestionnaire de paquets).
+#[tauri::command]
+pub async fn glass_update_status() -> Result<&'static str, String> {
+  if !can_update() {
+    return Ok("managed");
+  }
+  match latest().await {
+    Ok(Some(_)) => Ok("available"),
+    Ok(None) => Ok("none"),
+    Err(e) => {
+      log!("Recherche de mise à jour impossible : {e}");
+      Err(e.to_string())
+    }
   }
 }
 

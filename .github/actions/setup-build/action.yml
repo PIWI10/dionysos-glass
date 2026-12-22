@@ -5,23 +5,29 @@ inputs:
   target:
     description: 'Rust target triple'
     required: true
+  cache:
+    description: 'Reuse and save the build caches'
+    default: 'true'
 
 runs:
   using: composite
   steps:
-    - uses: actions-rust-lang/setup-rust-toolchain@v2.0.0
+    - uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
       with:
         toolchain: 1.96
+        cache: ${{ inputs.cache }}
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       with:
         version: 12.4.1
 
-    - uses: actions/setup-node@v7
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: latest
+        package-manager-cache: false
 
-    - uses: actions/cache@v6
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      if: inputs.cache == 'true'
       with:
         path: |
           ~/.cargo/bin/
@@ -31,7 +37,8 @@ runs:
         key: ${{ runner.os }}-${{ inputs.target }}-cargo-deps
 
     # Full target build cache
-    - uses: actions/cache@v6
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      if: inputs.cache == 'true'
       with:
         path: |
           src-tauri/target
@@ -107,10 +114,14 @@ runs:
 
     - name: Add target
       shell: bash
-      run: rustup target add ${{ inputs.target }}
+      env:
+        TARGET: ${{ inputs.target }}
+      run: rustup target add "$TARGET"
 
     # Prefetch CEF with our downloader
     - name: (Linux) Fetch CEF
       if: ${{ contains(inputs.target, '-linux-') }}
       shell: bash
-      run: bash scripts/fetch-cef.sh ${{ inputs.target }}
+      env:
+        TARGET: ${{ inputs.target }}
+      run: bash scripts/fetch-cef.sh "$TARGET"

@@ -32,6 +32,8 @@ const FR = {
     check: "Rechercher une mise à jour",
     checking: "Recherche…",
     upToDate: "Dionysos Glass est à jour.",
+    managed: "Cette installation est mise à jour par ton gestionnaire de paquets.",
+    updateFailed: "Mise à jour impossible :",
     available: "Une nouvelle version est disponible. L'appli va se fermer, se mettre à jour et se relancer : termine ton appel d'abord.",
     install: "Installer et relancer",
     installing: "Téléchargement en cours. L'appli se relancera toute seule.",
@@ -62,6 +64,8 @@ const EN: typeof FR = {
     check: "Check for updates",
     checking: "Checking…",
     upToDate: "Dionysos Glass is up to date.",
+    managed: "Your package manager updates this install.",
+    updateFailed: "Update failed:",
     available: "A new version is available. The app will close, update and reopen: finish your call first.",
     install: "Install and restart",
     installing: "Downloading. The app will reopen by itself.",
@@ -132,25 +136,37 @@ function Slider({ label, value, max, step, format, onChange }: {
 
 function Updates({ t }: { t: typeof FR; }) {
     const [version, setVersion] = useState("");
-    const [status, setStatus] = useState<"idle" | "checking" | "none" | "available" | "installing">("idle");
+    const [status, setStatus] = useState<"idle" | "checking" | "none" | "managed" | "available" | "installing">("idle");
+    const [error, setError] = useState("");
 
     useEffect(() => { invoke<string>("glass_version").then(setVersion); }, []);
 
     async function check() {
         setStatus("checking");
-        const updates = await invoke<string[]>("update_check").catch(() => []);
-        setStatus(updates.length ? "available" : "none");
+        setError("");
+        try {
+            setStatus(await invoke<"none" | "managed" | "available">("glass_update_status"));
+        } catch (e) {
+            fail(e);
+        }
     }
 
     function install() {
         setStatus("installing");
-        invoke("do_update", { toUpdate: ["dorion"] });
+        invoke("do_update", { toUpdate: ["dorion"] }).catch(fail);
+    }
+
+    function fail(e: unknown) {
+        setStatus("idle");
+        setError(`${t.updateFailed} ${e}`);
     }
 
     return (
         <div className="dg-block">
             <Heading tag="h3">{t.updates}</Heading>
             <Paragraph>{t.version} {version}</Paragraph>
+            {error && <Paragraph role="alert">{error}</Paragraph>}
+            {status === "managed" && <Paragraph role="status">{t.managed}</Paragraph>}
             {status === "none" && <Paragraph role="status">{t.upToDate}</Paragraph>}
             {status === "available" && <Paragraph role="status">{t.available}</Paragraph>}
             {status === "installing" && <Paragraph role="status">{t.installing}</Paragraph>}

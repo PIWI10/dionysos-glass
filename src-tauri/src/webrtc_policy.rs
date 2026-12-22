@@ -10,6 +10,7 @@
 
 use std::{
   fs,
+  os::unix::fs::{DirBuilderExt, PermissionsExt},
   path::{Path, PathBuf},
 };
 
@@ -44,7 +45,16 @@ fn pin_in(profile: &Path) {
   }
   webrtc["ip_handling_policy"] = serde_json::json!(POLICY);
 
-  if let Err(e) = fs::create_dir_all(profile).and_then(|_| fs::write(&file, prefs.to_string())) {
+  // Droits de Chromium pour ses profils : lisibles par ce compte seulement. Écrit à côté puis
+  // renommé : une coupure ne vide pas les préférences.
+  let write = || {
+    fs::DirBuilder::new().recursive(true).mode(0o700).create(profile)?;
+    let tmp = profile.join("Preferences.dionysos");
+    fs::write(&tmp, prefs.to_string())?;
+    fs::set_permissions(&tmp, fs::Permissions::from_mode(0o600))?;
+    fs::rename(tmp, &file)
+  };
+  if let Err(e) = write() {
     log!("Politique WebRTC non posée ({}) : {}", file.display(), e);
   } else {
     log!("Politique WebRTC posée : {} ({})", POLICY, file.display());

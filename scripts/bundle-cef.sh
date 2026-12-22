@@ -28,10 +28,15 @@ find_cef_dir() {
   return 1
 }
 
-CEF_SRC="$(find_cef_dir)" || {
-  echo "error: libcef.so not found under src-tauri/target (build the project first)" >&2
-  exit 1
-}
+# Dionysos Glass: ship the pinned, recent CEF (pins.env), not the older one the bindings were built with
+if [ "$(uname -m)" = x86_64 ]; then
+  CEF_SRC="$(python3 "$REPO_ROOT/scripts/fetch-cef-runtime.py")"
+else
+  CEF_SRC="$(find_cef_dir)" || {
+    echo "error: libcef.so not found under src-tauri/target (build the project first)" >&2
+    exit 1
+  }
+fi
 
 is_dropped() {
   local name="$1"

@@ -3,7 +3,7 @@ use std::fs;
 
 use crate::log;
 #[cfg(not(target_os = "windows"))]
-use crate::util::http::blocking_client;
+use crate::util::http::page_get_blocking;
 use crate::util::paths::get_theme_dir;
 #[cfg(not(target_os = "windows"))]
 use crate::util::paths::is_plain_name;
@@ -90,7 +90,12 @@ fn localize_imports_with_depth(
     tasks.push(std::thread::spawn(move || {
       log!("Getting: {}", &url);
 
-      let response = match blocking_client().get(format!("https://{}", url)).send() {
+      let Some(request) = page_get_blocking(&format!("https://{}", url)) else {
+        log!("Refused (private network or invalid address): {}", &url);
+        return Some((full_import.to_owned(), String::new()));
+      };
+
+      let response = match request.send() {
         Ok(r) => r,
         Err(e) => {
           log!("Request failed: {}", e);
@@ -284,7 +289,12 @@ pub fn localize_images(win: tauri::WebviewWindow<crate::Runtime>, css: String) -
     tasks.push(std::thread::spawn(move || {
       log!("Getting: {}", &url);
 
-      let response = match blocking_client().get(url.as_str()).send() {
+      let Some(request) = page_get_blocking(&url) else {
+        log!("Refused (private network or invalid address): {}", &url);
+        return None;
+      };
+
+      let response = match request.send() {
         Ok(r) => r,
         Err(e) => {
           log!("Request failed: {}", e);

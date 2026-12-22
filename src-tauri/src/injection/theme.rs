@@ -2,7 +2,7 @@ use std::fs;
 
 use crate::{
   config::get_config,
-  util::http::blocking_client,
+  util::http::page_get_blocking,
   util::paths::{get_theme_dir, is_plain_name},
 };
 
@@ -86,7 +86,16 @@ pub fn theme_from_link(link: String, filename: Option<String>) -> String {
     filename.push_str(".css");
   }
 
-  let resp = blocking_client().get(&link).send();
+  // Dionysos Glass : ce fichier est régénéré par l'appli, un thème téléchargé ne le remplace pas.
+  if filename.eq_ignore_ascii_case(crate::glass::THEME_FILE) {
+    return String::new();
+  }
+
+  let Some(request) = page_get_blocking(&link) else {
+    return String::new();
+  };
+
+  let resp = request.send().and_then(|r| r.error_for_status());
 
   if resp.is_err() {
     return String::new();

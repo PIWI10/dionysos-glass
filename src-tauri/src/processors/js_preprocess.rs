@@ -1,12 +1,17 @@
 use crate::log;
-use crate::util::http::async_client;
+use crate::util::http::page_get;
 
 pub async fn localize_js(url: String) -> String {
   if url.is_empty() {
     return String::new();
   }
 
-  let response = match async_client().get(&url).send().await {
+  let Some(request) = page_get(&url) else {
+    log!("Refused (private network or invalid address): {}", &url);
+    return String::new();
+  };
+
+  let response = match request.send().await {
     Ok(r) => r,
     Err(e) => {
       log!("Request failed: {}", e);

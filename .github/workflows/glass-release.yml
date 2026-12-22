@@ -14,8 +14,10 @@ on:
     tags:
       - 'glass-*'
 
+# Les étapes de compilation exécutent du code tiers (npm, crates) : lecture seule. Seul le job
+# « release », qui n'en exécute pas, peut écrire.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: glass-release-${{ github.ref }}
@@ -41,21 +43,28 @@ jobs:
           {"name":"linux-x86_64","platform":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu"},
           {"name":"windows-x64","platform":"windows-latest","target":"x86_64-pc-windows-msvc"}]') }}
 
+    env:
+      TARGET: ${{ matrix.target }}
+      NAME: ${{ matrix.name }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: The tag must match VERSION (the app compares it to look for updates)
         if: startsWith(github.ref, 'refs/tags/glass-')
         shell: bash
         run: test "$GITHUB_REF_NAME" = "glass-$(tr -d '[:space:]' < VERSION)"
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
 
       - uses: ./.github/actions/setup-build
         with:
           target: ${{ matrix.target }}
+          # Une version publiée part de zéro : un cache empoisonné par un autre job n'y entre pas.
+          cache: ${{ github.event_name != 'push' }}
 
       - name: Install JS dependencies
         run: pnpm install --frozen-lockfile
@@ -76,14 +85,14 @@ jobs:
         env:
           RUSTFLAGS: -Awarnings -C link-arg=-Wl,--disable-new-dtags -C link-arg=-Wl,-rpath,$ORIGIN -C link-arg=-Wl,-rpath,$ORIGIN/../lib/dionysos-glass
         run: |
-          pnpm tauri build -c src-tauri/tauri.linux.conf.json --no-bundle --target ${{ matrix.target }}
+          pnpm tauri build -c src-tauri/tauri.linux.conf.json --no-bundle --target "$TARGET"
           bash scripts/bundle-cef.sh
           pkg=dist/dionysos-glass
           mkdir -p "$pkg"
           cp -a src-tauri/.cef/. "$pkg/"
-          cp src-tauri/target/${{ matrix.target }}/release/dionysos-glass "$pkg/"
+          cp src-tauri/target/$TARGET/release/dionysos-glass "$pkg/"
           cp src-tauri/icons/icon.png "$pkg/dionysos-glass.png"
-          tar -C dist -czf dionysos-glass-${{ matrix.name }}.tar.gz dionysos-glass
+          tar -C dist -czf "dionysos-glass-$NAME.tar.gz" dionysos-glass
           bash packaging/deb/make-deb.sh "$pkg" dionysos-glass-amd64.deb
 
       - name: (Windows) Compile and package
@@ -92,8 +101,8 @@ jobs:
         env:
           RUSTFLAGS: -Awarnings
         run: |
-          pnpm tauri build --bundles nsis --target ${{ matrix.target }}
-          cp src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*-setup.exe dionysos-glass-${{ matrix.name }}-setup.exe
+          pnpm tauri build --bundles nsis --target "$TARGET"
+          cp src-tauri/target/$TARGET/release/bundle/nsis/*-setup.exe "dionysos-glass-$NAME-setup.exe"
 
       - name: (macOS) Compile and package
         if: runner.os == 'macOS'
@@ -101,10 +110,10 @@ jobs:
         env:
           RUSTFLAGS: -Awarnings
         run: |
-          pnpm tauri build --bundles dmg --target ${{ matrix.target }}
-          cp src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg dionysos-glass-${{ matrix.name }}.dmg
+          pnpm tauri build --bundles dmg --target "$TARGET"
+          cp src-tauri/target/$TARGET/release/bundle/dmg/*.dmg "dionysos-glass-$NAME.dmg"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dionysos-glass-${{ matrix.name }}
           path: |
@@ -125,14 +134,18 @@ jobs:
       matrix:
         kind: [install.sh, deb]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: dionysos-glass-linux-x86_64
           path: built
       - name: Install
+        env:
+          KIND: ${{ matrix.kind }}
         run: |
-          if [ "${{ matrix.kind }}" = deb ]; then
+          if [ "$KIND" = deb ]; then
             sudo apt-get update -q
             sudo apt-get install -y -q ./built/dionysos-glass-amd64.deb
           else
@@ -151,18 +164,21 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: latest
-      - uses: actions/download-artifact@v7
+          package-manager-cache: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: dionysos-glass-windows-x64
           path: built
       - name: Install, start, update, restart
         shell: pwsh
         run: ./.github/smoke/update-windows.ps1 built/dionysos-glass-windows-x64-setup.exe
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: smoke-update-windows
@@ -172,15 +188,19 @@ jobs:
 
   release:
     name: Release
+    permissions:
+      contents: write   # créer la release
     needs: [build, test, test-windows]
     # Publie ce qui a été compilé même si une plateforme manque (une machine macOS introuvable ne
     # bloque plus Linux et Windows) ; la plateforme manquante s'ajoute ensuite avec gh release upload.
     if: ${{ !cancelled() && needs.test.result == 'success' && needs.test-windows.result == 'success' && startsWith(github.ref, 'refs/tags/glass-') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           path: artifacts
           pattern: dionysos-glass-*

@@ -1,5 +1,5 @@
 # Dionysos Glass : veille hebdomadaire.
-# Nouveau Vencord ou Shelter : compilé dans l'appli, contrôlé sur un Ubuntu neuf, puis proposé en pull
+# Nouveau Vencord, Shelter ou Chromium : compilé dans l'appli, contrôlé sur un Ubuntu neuf, puis proposé en pull
 # request (jamais intégré tout seul). Contrôle raté : une issue. Nouveau Dorion : une issue.
 name: Upstream watch
 
@@ -25,10 +25,10 @@ jobs:
     outputs:
       changed: ${{ steps.bump.outputs.changed }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
       - id: bump
@@ -37,7 +37,7 @@ jobs:
         run: |
           python scripts/bump-pins.py summary.md
           if [ -s summary.md ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.bump.outputs.changed == 'true'
         with:
           name: bump
@@ -48,6 +48,7 @@ jobs:
         if: steps.bump.outputs.changed == 'true'
         with:
           target: x86_64-unknown-linux-gnu
+          cache: 'false'   # code pas encore relu : il ne laisse rien aux autres jobs
       - name: Build and install
         if: steps.bump.outputs.changed == 'true'
         run: bash install.sh --from-source
@@ -69,16 +70,23 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: true   # pousse la branche de mise à jour
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: bump
           path: bump
       - name: Pull request (checked) or issue (check failed)
+        env:
+          CHECKED: ${{ needs.try.result }}
         run: |
+          # Ces deux fichiers viennent d'un job qui exécute du code tiers : seules des lignes attendues passent.
+          if grep -vE '^(#.*|)$|^[A-Z0-9_]+=[0-9A-Za-z._+-]+$' bump/pins.env; then echo "✗ pins.env"; exit 1; fi
+          head -c 4000 bump/summary.md > s.md && mv s.md bump/summary.md
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          if [ "${{ needs.try.result }}" != success ]; then
-            title="New Vencord/Shelter: build or check failed"
+          if [ "$CHECKED" != success ]; then
+            title="New Vencord/Shelter/Chromium: build or check failed"
             printf '%s\n\nThe app does not pass its checks with these versions: [run](%s).\n' "$(cat bump/summary.md)" "$run" > body.md
             existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
             if [ -n "$existing" ]; then gh issue comment "$existing" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
@@ -88,11 +96,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c bump/upstream
-          git commit -am "Vencord and Shelter: latest versions"
+          git commit -am "Vencord, Shelter and Chromium: latest versions"
           git push --force origin bump/upstream
           printf '%s\n\nBuilt into the app and checked on a fresh Ubuntu: [run](%s). Read the diffs, merge, then raise `VERSION` and push the tag to release.\n' "$(cat bump/summary.md)" "$run" > body.md
           if [ -z "$(gh pr list --head bump/upstream --state open --json number --jq '.[].number')" ]; then
-            gh pr create --base glass --head bump/upstream --title "Vencord and Shelter: latest versions" --body-file body.md
+            gh pr create --base glass --head bump/upstream --title "Vencord, Shelter and Chromium: latest versions" --body-file body.md
           else
             gh pr edit bump/upstream --body-file body.md
           fi
@@ -106,7 +114,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - run: |
           ours=$(sed -n 's/^DORION_TAG=//p' pins.env)
           latest=$(gh release view -R SpikeHD/Dorion --json tagName --jq .tagName)

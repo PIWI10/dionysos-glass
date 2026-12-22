@@ -24,7 +24,6 @@ export default defineConfig({
     sourcemap: !!process.env.TAURI_DEBUG,
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'src/index.html'),
         extra: resolve(__dirname, 'src/extra.css'),
       },
       output: {

@@ -7,7 +7,7 @@
 <p align="center">🇬🇧 <a href="README.md">English version</a></p>
 
 Client Discord **en Rust** pour Linux, Windows et macOS, avec **ton propre Vencord** et un thème glass.
-C'est un fork de [Dorion](https://github.com/SpikeHD/Dorion) 7.1.0 (Tauri + CEF/Chromium 146),
+C'est un fork de [Dorion](https://github.com/SpikeHD/Dorion) 7.1.0 (Tauri + CEF/Chromium),
 sous la même licence GPL-3.0.
 
 > Le README d'origine de Dorion est dans [`README.dorion.md`](README.dorion.md).
@@ -43,6 +43,8 @@ figée, et il coupe le bac à sable de Chromium. Dionysos Glass corrige ça :
 | Vencord | téléchargé à chaque lancement (devbuild) | **ton build local**, Vencord épinglé + tes plugins |
 | Shelter | téléchargé à chaque lancement | embarqué au build, **commit + sha256 épinglés** |
 | 13 plugins Shelter de Dorion | téléchargés à chaque lancement (spikehd.dev, yellowsink.github.io) | **copiés dans `vendor/`**, sha256 vérifiés, servis en local ; tout autre téléchargement vers ces hôtes est refusé |
+| Moteur Chromium (Linux) | 146 (avril 2026) | **158**, épinglé par sha256, nouvelles versions cherchées chaque semaine |
+| Réseau local | un script de la page peut lire ta box, ton NAS ou les services de ce PC à travers l'appli | **refusé** (adresses privées, DNS et redirections compris) |
 | Bac à sable Chromium | coupé (`--no-sandbox`) | **actif pour les pages** (espaces de noms + seccomp, `chrome://sandbox` : « adequately sandboxed ») |
 | Réseau WebRTC (Linux) | toutes les interfaces : avec Tailscale, l'appel reste sur « Connexion du protocole DTLS » | **route par défaut seulement**, posée en préférence du profil CEF (CEF ignore l'option de ligne de commande) |
 | Mises à jour | signale les nouvelles versions de Dorion (installation auto en option) | signalées dans l'appli, **installées en un clic** après contrôle SHA-256 ; rien ne s'installe tout seul |
@@ -57,7 +59,7 @@ Sous Windows et macOS, l'appli utilise le moteur web du système (WebView2, WebK
 
 | Système | Moteur | Paquet | État |
 |---|---|---|---|
-| Linux x86_64 | CEF (Chromium 146), embarqué | `install.sh`, `.deb`, AUR | utilisé par l'auteur (Arch) ; **testé** sur Ubuntu 22.04 et 24.04 neufs |
+| Linux x86_64 | CEF (Chromium 158), embarqué | `install.sh`, `.deb`, AUR | utilisé par l'auteur (Arch) ; **testé** sur Ubuntu 22.04 et 24.04 neufs |
 | Windows 10/11 x64 | WebView2 (Edge) | installeur NSIS, `install.ps1` | **testé** sur un Windows neuf (Server 2025) |
 | macOS (Apple Silicon) | WebKit du système | `.dmg`, installé par `install.sh` | encore la version 7.1.0 (sans page de réglages ni mises à jour), **pas encore essayé** |
 
@@ -117,7 +119,8 @@ la vérifient avec `SHA256SUMS` et l'installent pour ton utilisateur seulement. 
 `dionysos-glass` et lanceur « Dionysos Glass » (liens `discord://`) ; sous macOS :
 `~/Applications/Dionysos Glass.app` ; sous Windows : une entrée du menu Démarrer. Vesktop n'est pas touché.
 
-**Debian, Ubuntu, Mint**, en paquet système (il pose lui-même le profil AppArmor) :
+**Debian, Ubuntu, Mint**, en paquet système. À préférer sous Ubuntu 23.10 et plus : son profil AppArmor vise un
+fichier que seul root peut changer, celui d'`install.sh` un fichier de ton dossier personnel :
 
 ```bash
 curl -fLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb
@@ -145,6 +148,7 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 - **Mises à jour** : réglages Discord → Dionysos Glass → Rechercher une mise à jour. L'avis au lancement se coupe
   dans les réglages de Dorion.
 - **Dépannage** (Linux) :
+  - `dionysos-glass --safemode` : démarre sans mods, ni thème, ni plugins ;
   - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` : coupe le bac à sable de Chromium ;
   - `DORION_DEBUG_PORT=9334 dionysos-glass` : outils de dev Chromium (CDP) ;
   - `DORION_EXTRA_CEF_ARGS="nom=valeur;…"` : options Chromium en plus.
@@ -154,7 +158,7 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 - **Versions** : augmenter [`VERSION`](VERSION), puis pousser le tag `glass-<VERSION>`. [Le workflow](.github/workflows/glass-release.yml)
   compile Linux, Windows et macOS, installe, contrôle et met à jour les paquets sur des Ubuntu et Windows neufs, et seulement ensuite
   publie la version avec ses `SHA256SUMS`. Sans tag (lancé à la main), il compile et contrôle sans publier.
-- **Vencord / Shelter** : chaque lundi, [la veille](.github/workflows/upstream-watch.yml) compile les dernières
+- **Vencord / Shelter / Chromium** : chaque lundi, [la veille](.github/workflows/upstream-watch.yml) compile les dernières
   versions dans l'appli, la contrôle sur un Ubuntu neuf et ouvre une pull request (une issue si le contrôle échoue).
   Rien n'est intégré tout seul : relire d'abord le diff de l'amont. À la main : `python scripts/bump-pins.py`, qui
   réécrit [`pins.env`](pins.env).
@@ -175,7 +179,8 @@ src-tauri/                      Rust (Tauri 2 + tauri-runtime-cef), code de Dori
   src/release.rs                recherche de mise à jour, SHA-256, installation, relance [modifié]
   src/util/paths.rs             APP_DIR = dionysos-glass                                 [modifié]
   src/config.rs                 Vencord + thème glass par défaut                         [modifié]
-pins.env                        versions figées de Shelter et Vencord
+pins.env                        versions figées de Shelter, Vencord et Chromium
+scripts/fetch-cef-runtime.py    Chromium (CEF) épinglé, sha256 vérifié
 vendor/shelter-plugins/         les 13 plugins Shelter de Dorion + SHA256SUMS
 scripts/vendor-shelter-plugins.sh   recopie ces plugins (mise à jour)
 scripts/gen-vendored-shelter.py     vérifie les sha256, génère l'intercepteur fetch embarqué
@@ -185,12 +190,12 @@ vencord/build.sh                Vencord épinglé + userplugins → embarqué (-
 vencord/userplugins/            tes plugins Vencord ; dionysosGlass est la page de réglages
 packaging/                      .deb (make-deb.sh, AppArmor) et AUR (PKGBUILD)
 VERSION                         version comparée à la dernière publiée
-scripts/bump-pins.py            derniers Vencord et Shelter dans pins.env
+scripts/bump-pins.py            derniers Vencord, Shelter et Chromium dans pins.env
 themes/dionysos-glass.css       thème glass (source)
 assets/logo/dionysos.svg        logo ; scripts/gen-icons.sh régénère src-tauri/icons
 install.sh / install.ps1        installation en une commande (Linux, macOS / Windows)
 .github/workflows/glass-release.yml   compile et contrôle, publie sur tag glass-*
-.github/workflows/upstream-watch.yml  veille hebdomadaire : Vencord, Shelter, Dorion
+.github/workflows/upstream-watch.yml  veille hebdomadaire : Vencord, Shelter, Chromium, Dorion
 .github/smoke/                  contrôles dans l'appli installée, mise à jour comprise
 ```
 
@@ -202,6 +207,10 @@ L'appli demande elle-même à GitHub le numéro de la dernière version, et ne t
 
 ## Limites connues
 
+- **Sécurité, ce qui reste** : la politique de sécurité (CSP) de Discord est coupée dans la fenêtre principale, comme
+  chez Dorion (mods et thèmes en ont besoin). N'installe que des plugins de confiance : ils peuvent tout faire avec ton
+  compte Discord. Les versions sont contrôlées avec le `SHA256SUMS` publié à côté, pas signées : elles valent la
+  sécurité de ce compte GitHub.
 - **Pas plus léger que Vesktop** : le moteur reste Chromium (≈ 450 Mo sur disque, ≈ 0,9 Go de mémoire
   à la page de connexion). Le gain est le contrôle du code, pas le poids.
 - **Bac à sable partiel** : les pages web sont isolées, mais le processus GPU et les processus
