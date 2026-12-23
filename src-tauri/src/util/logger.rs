@@ -12,7 +12,9 @@ pub fn init(with_file: bool) {
 
     fs::create_dir_all(path.parent().unwrap_or(&path)).unwrap_or_default();
 
-    let file = File::create(path).unwrap();
+    // Vidé puis écrit en ajout : pendant une mise à jour, l'ancienne instance y écrit encore un instant.
+    File::create(&path).unwrap();
+    let file = File::options().append(true).open(path).unwrap();
 
     *LOG_FILE.lock().unwrap() = Some(file);
   }
