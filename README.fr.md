@@ -60,7 +60,7 @@ Sous Windows et macOS, l'appli utilise le moteur web du système (WebView2, WebK
 | Système | Moteur | Paquet | État |
 |---|---|---|---|
 | Linux x86_64 | CEF (Chromium 158), embarqué | `install.sh`, `.deb`, AUR | utilisé par l'auteur (Arch) ; **testé** sur Ubuntu 22.04 et 24.04 neufs |
-| Windows 10/11 x64 | WebView2 (Edge) | installeur NSIS, `install.ps1` | **testé** sur un Windows neuf (Server 2025) |
+| Windows 10/11 x64 | WebView2 (Edge) | installeur NSIS, `install.ps1` | **testé** sur un Windows neuf (Server 2025), vrai appel sous Windows 11 |
 | macOS (Apple Silicon) | WebKit du système | `.dmg`, installé par `install.sh` | **testé** sur un vrai Mac (M6, macOS 27.3) ; les mises à jour ouvrent la page de la version |
 
 Tests : [le smoke test](.github/workflows/smoke-test.yml) installe la dernière version avec les commandes
@@ -227,8 +227,8 @@ L'appli demande elle-même à GitHub le numéro de la dernière version, et ne t
   stream en 1080p à 30 ou 60 FPS plutôt que « Source, 120 FPS ».
 - Fenêtre en XWayland, où les touches mortes marchent (`ê ô ë`, vérifié sous X11). Bug Dorion ouvert à leur sujet
   sous Wayland natif (#542).
-- **Non encore vérifié** : les appels sous Windows ; le micro, la caméra et le partage d'écran depuis un Mac (un vrai
-  appel y a été reçu, son et image).
+- **Non encore vérifié** : le micro, la caméra et le partage d'écran depuis un Mac (un vrai appel y a été reçu, son et
+  image). Les appels marchent dans les deux sens sous Linux et Windows 11, caméra et partage d'écran compris.
   Les captures du dépôt sont floutées (noms, avatars, icônes de serveurs).
 
 ## Pourquoi pas webapps-rs (WebKitGTK)

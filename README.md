@@ -95,7 +95,7 @@ On Windows and macOS the app uses the system webview (WebView2, WebKit), as Dori
 | System | Engine | Package | State |
 |---|---|---|---|
 | Linux x86_64 | CEF (Chromium 158), bundled | `install.sh`, `.deb`, AUR | used by the author (Arch); **tested** on fresh Ubuntu 22.04 and 24.04 |
-| Windows 10/11 x64 | WebView2 (Edge) | NSIS installer, `install.ps1` | **tested** on a fresh Windows (Server 2025) |
+| Windows 10/11 x64 | WebView2 (Edge) | NSIS installer, `install.ps1` | **tested** on a fresh Windows (Server 2025), real call on Windows 11 |
 | macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | **tested** on a real Mac (M6, macOS 27.3); updates open the release page |
 
 Tests: [the smoke test](.github/workflows/smoke-test.yml) installs the latest release with the commands
@@ -256,8 +256,8 @@ the number of the latest version, and downloads nothing until you click.
   stream in 1080p at 30 or 60 FPS rather than "Source, 120 FPS".
 - The window runs under XWayland, where dead keys work (`ê ô ë`, checked on X11). Dorion has an open bug about them
   on native Wayland (#542).
-- **Not checked yet**: calls on Windows; microphone, camera and screen sharing from a Mac (a real call was received there,
-  sound and video). The screenshots in this repository are blurred (names, avatars, server icons).
+- **Not checked yet**: microphone, camera and screen sharing from a Mac (a real call was received there, sound and
+  video). Calls work both ways on Linux and on Windows 11, camera and screen sharing included. The screenshots in this repository are blurred (names, avatars, server icons).
 
 ## Why not webapps-rs (WebKitGTK)
 
