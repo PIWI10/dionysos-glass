@@ -2,11 +2,12 @@ Discord in a Rust window with your own Vencord and a frosted glass theme. Fork o
 
 ## New in this version
 
-- **Calls confirmed**: camera and screen sharing on Linux reach the others, on a real call, with Tailscale on.
-- **macOS is back**: this version, tested on a real Mac (install, settings, a real call received), with its own icon.
-- **Theme**: the settings window, the dialogs and the voice panel no longer let the page behind show through.
-
-7.1.0-r6 was a security release (Chromium 158, local network protected): update if you are on an older version.
+- **Updates reopen the app** (Linux): with a well-filled profile, the previous version could still be closing when the new
+  one started, and the app did not come back. The new version now waits for it. The update itself was always installed:
+  if this happens to you while leaving 7.1.0-r7 or older, just open the app again.
+- The update notice speaks of Dionysos Glass, in French or English.
+- Windows: installer also in French, temporary files of past updates removed. Checked on Windows 11 with the antivirus on:
+  one-line install, installer opened by hand and self-update raise no alert. Calls confirmed, camera and screen sharing included.
 
 ## Install
 

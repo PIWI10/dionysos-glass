@@ -228,6 +228,34 @@ fn swap_dir(dir: &Path, package: &[u8]) -> Res<()> {
   result
 }
 
+/// Après une mise à jour, l'ancienne instance (dossier renommé en `.old`) peut mettre plusieurs secondes à
+/// se fermer. Chromium n'accepte qu'un processus par profil : démarrer trop tôt échouait sans rouvrir l'appli.
+/// À appeler avant de toucher au profil CEF.
+#[cfg(target_os = "linux")]
+pub fn wait_for_previous_instance(identifier: &str) {
+  let Some(old) = own_dir().map(|d| d.with_extension("old")) else { return };
+  let Some(lock) = dirs::cache_dir().map(|c| c.join(identifier).join("cef").join("SingletonLock")) else { return };
+  // Cible du lien : « <machine>-<pid> ».
+  let holder = || {
+    let target = std::fs::read_link(&lock).ok()?;
+    let pid: i32 = target.to_str()?.rsplit_once('-')?.1.parse().ok()?;
+    std::fs::read_link(format!("/proc/{pid}/exe")).ok()?.starts_with(&old).then_some(pid)
+  };
+  let start = std::time::Instant::now();
+  while let Some(pid) = holder() {
+    if start.elapsed().as_secs() >= 15 {
+      log!("L'ancienne version ne se ferme pas : arrêt forcé");
+      unsafe { libc::kill(pid, libc::SIGKILL) };
+      std::thread::sleep(std::time::Duration::from_millis(500));
+      break;
+    }
+    std::thread::sleep(std::time::Duration::from_millis(100));
+  }
+  if start.elapsed().as_millis() >= 100 {
+    log!("Ancienne version fermée après {} ms", start.elapsed().as_millis());
+  }
+}
+
 #[cfg(target_os = "linux")]
 fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> {
   use std::os::unix::process::CommandExt;

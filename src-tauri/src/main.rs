@@ -348,6 +348,7 @@ fn main() {
 
     // Dionysos Glass : WebRTC limité à la route par défaut (sinon l'interface Tailscale bloque la
     // poignée de main DTLS du vocal). Préférence de profil : CEF ignore l'option de ligne de commande.
+    release::wait_for_previous_instance(&context.config().identifier);
     webrtc_policy::pin(&context.config().identifier, &data_dir());
 
     tauri_runtime_cef::configure(tauri_runtime_cef::CefConfig {
