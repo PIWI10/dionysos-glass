@@ -6,6 +6,7 @@ import { configureDisplayMedia } from './shared/display_media'
 import { focusGuard } from './shared/focus_guard'
 import { sdpCodecRewrite } from './shared/sdp_codec'
 import { voiceCodecsWithoutH264 } from './shared/voice_codecs'
+import { ownUpdateTexts } from './shared/update_texts'
 
 // Let's expose some stuff for use in plugins and such
 window.Dorion = {
@@ -31,6 +32,7 @@ window.Dorion = {
     return
   }
 
+  ownUpdateTexts()
   configureDisplayMedia()
   proxyXHR()
   proxyAddEventListener()

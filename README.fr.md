@@ -108,7 +108,7 @@ Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (
 curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
 ```
 
-**Windows**, dans PowerShell :
+**Windows**, dans une fenêtre PowerShell (menu Démarrer → PowerShell ; pas Win+R, que l'antivirus juge suspect) :
 
 ```powershell
 irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex

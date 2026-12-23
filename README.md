@@ -141,7 +141,7 @@ warning (macOS; `install.sh` removes the download quarantine for you).
 curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
 ```
 
-**Windows** — in PowerShell:
+**Windows** — in a PowerShell window (Start menu → PowerShell; not Win+R, which the antivirus treats as suspicious):
 
 ```powershell
 irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex

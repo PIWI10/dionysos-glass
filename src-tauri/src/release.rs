@@ -131,6 +131,19 @@ fn can_update() -> bool {
   !cfg!(debug_assertions)
 }
 
+/// Dossiers temporaires des mises à jour passées : l'installeur tournait encore quand l'appli s'est fermée.
+#[cfg(target_os = "windows")]
+fn clear_old_setups() {
+  let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
+  for entry in entries.flatten() {
+    let name = entry.file_name().to_string_lossy().into_owned();
+    let ours = name.strip_prefix("dionysos-glass-").is_some_and(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()));
+    if ours && entry.path().join(ASSET).is_file() {
+      let _ = std::fs::remove_dir_all(entry.path());
+    }
+  }
+}
+
 #[tauri::command]
 pub async fn update_check() -> Vec<String> {
   // La page est chargée et ses plugins tournent : la version précédente ne sert plus.
@@ -140,6 +153,9 @@ pub async fn update_check() -> Vec<String> {
   {
     let _ = std::fs::remove_dir_all(old);
   }
+
+  #[cfg(target_os = "windows")]
+  clear_old_setups();
 
   if !can_update() {
     log!("Mises à jour laissées au gestionnaire de paquets");
