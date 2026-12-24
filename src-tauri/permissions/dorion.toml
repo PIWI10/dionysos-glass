@@ -35,6 +35,8 @@ commands.allow = [
   "glass_update_status",
   "glass_state",
   "glass_apply",
+  "share_audio_start",
+  "share_audio_stop",
   "get_windows",
   "get_local_detectables",
   "get_keybinds",

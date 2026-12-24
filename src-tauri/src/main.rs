@@ -58,6 +58,8 @@ mod config;
 mod functionality;
 mod glass;
 #[cfg(target_os = "linux")]
+mod share_audio;
+#[cfg(target_os = "linux")]
 mod webrtc_policy;
 mod gpu;
 mod injection;
@@ -415,6 +417,10 @@ fn main() {
       release::glass_update_status,
       glass::glass_state,
       glass::glass_apply,
+      #[cfg(target_os = "linux")]
+      share_audio::share_audio_start,
+      #[cfg(target_os = "linux")]
+      share_audio::share_audio_stop,
       #[cfg(feature = "rpc")]
       #[cfg(not(target_os = "macos"))]
       functionality::rpc::get_windows,
