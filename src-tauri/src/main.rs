@@ -68,6 +68,8 @@ mod permissions;
 mod processors;
 mod profiles;
 mod release;
+#[cfg(unix)]
+mod remote;
 mod util;
 mod window;
 
@@ -171,6 +173,16 @@ fn main() {
   }
 
   if args::is_help() {
+    return;
+  }
+
+  // Dionysos Glass : `--call <action>` parle à l'appli déjà ouverte (raccourcis clavier, widgets).
+  #[cfg(unix)]
+  if let Some(action) = args::get_call() {
+    if let Err(e) = remote::send(&action) {
+      eprintln!("{e}");
+      std::process::exit(1);
+    }
     return;
   }
 
@@ -335,6 +347,8 @@ fn main() {
 
     // unused Chromium features
     command_line_args.push(("disable-features".into(), Some("Autofill,SidePanel,Collaboration,WebBluetooth,Geolocation,Translate,Prerender,Prefetch,Shopping,MediaSession,PrivacySandbox".into())));
+    // Les fenêtres détachées portent le nom de l'appli (icône, règles de fenêtres), pas « Chromium ».
+    command_line_args.push(("class".into(), Some("dionysos-glass".into())));
     command_line_args.push(("renderer-process-limit".into(), Some("1".into())));
 
     // semicolon-separated extra Chromium switches, "name" or "name=value"
@@ -367,7 +381,11 @@ fn main() {
       }
     });
 
-    tauri_runtime_cef::set_popup_policy(|req| req.url.starts_with("about:devtools"));
+    // Dionysos Glass : les fenêtres détachées de Discord (appel, stream) s'ouvrent ; tout autre lien
+    // part dans le navigateur.
+    tauri_runtime_cef::set_popup_policy(|req| {
+      req.url.starts_with("about:devtools") || req.url == "https://discord.com/popout"
+    });
     tauri_runtime_cef::set_bypass_csp_policy(|req| req.webview_label == "main");
   }
 
@@ -417,6 +435,13 @@ fn main() {
       release::glass_update_status,
       glass::glass_state,
       glass::glass_apply,
+      glass::glass_css,
+      glass::glass_themes,
+      glass::glass_theme_save,
+      glass::glass_theme_use,
+      glass::glass_theme_delete,
+      #[cfg(unix)]
+      remote::glass_call_state,
       #[cfg(target_os = "linux")]
       share_audio::share_audio_start,
       #[cfg(target_os = "linux")]
@@ -643,6 +668,11 @@ fn main() {
       });
 
       configure(&win);
+
+      #[cfg(unix)]
+      remote::listen(app.handle().clone());
+      #[cfg(target_os = "linux")]
+      glass::follow_omarchy(app.handle().clone());
 
       #[cfg(target_os = "windows")]
       window_helpers::disable_webview_keybinds(&win);

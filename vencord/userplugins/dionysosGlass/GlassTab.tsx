@@ -8,6 +8,8 @@ import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { React, useEffect, useRef, useState } from "@webpack/common";
 
+import { refreshPopouts } from "./popouts";
+
 const FR = {
     off: "Le thème Dionysos Glass est désactivé dans les réglages de Dorion (Thèmes) : ces réglages n'auront aucun effet visible.",
     picture: "Image de fond",
@@ -16,6 +18,13 @@ const FR = {
     change: "Changer l'image",
     remove: "Retirer l'image",
     badPicture: "Cette image n'a pas pu être lue. Essaie un fichier JPEG, PNG ou WebP.",
+    desktopPicture: "Fond d'écran Omarchy",
+    themes: "Mes thèmes",
+    themesHelp: "Garde plusieurs ambiances et passe de l'une à l'autre en un clic.",
+    themeName: "Nom du thème",
+    saveTheme: "Enregistrer ce thème",
+    deleteTheme: "Supprimer",
+    lastLook: "Dernier réglage",
     look: "Transparence et flou",
     shade: "Voile sur l'image",
     tint: "Teinte des colonnes",
@@ -48,6 +57,13 @@ const EN: typeof FR = {
     change: "Change picture",
     remove: "Remove picture",
     badPicture: "This picture could not be read. Try a JPEG, PNG or WebP file.",
+    desktopPicture: "Omarchy wallpaper",
+    themes: "My themes",
+    themesHelp: "Keep several looks and switch between them in one click.",
+    themeName: "Theme name",
+    saveTheme: "Save this theme",
+    deleteTheme: "Delete",
+    lastLook: "Last look",
     look: "Transparency and blur",
     shade: "Veil over the picture",
     tint: "Column tint",
@@ -72,11 +88,11 @@ const EN: typeof FR = {
     failed: "Saving failed:",
 };
 
-const DEFAULTS: GlassSettings = { shade: 0.34, tint: 0.34, blur: 18, accent: "picture" };
+const DEFAULTS: GlassSettings = { shade: 0.34, tint: 0.34, blur: 18, accent: "picture", wallpaper: "own" };
 /** Côté maximal envoyé à l'appli : assez pour un écran 1440p, et quelques Mo au plus. */
 const MAX_SIDE = 2560;
 
-function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+export function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
     return (window as any).__TAURI__.core.invoke(command, args);
 }
 
@@ -111,7 +127,7 @@ function preview({ shade, tint }: GlassSettings) {
     style.setProperty("--dg-frost-tint", `rgba(14, 13, 22, ${tint})`);
 }
 
-function show(css: string) {
+export function show(css: string) {
     let el = document.getElementById("dionysos-glass-live");
     if (!el) {
         el = document.createElement("style");
@@ -120,6 +136,51 @@ function show(css: string) {
     el.textContent = css;
     // En dernier : Dorion pose son propre exemplaire du thème à la fin de <body>.
     document.body.append(el);
+    refreshPopouts();
+}
+
+/** Thèmes enregistrés : une vignette par thème, un clic pour l'appliquer. */
+function Themes({ t, onUse, onError }: { t: typeof FR; onUse(id: string): void; onError(e: unknown): void; }) {
+    const [themes, setThemes] = useState<GlassTheme[]>([]);
+    const [name, setName] = useState("");
+
+    useEffect(() => { invoke<GlassTheme[]>("glass_themes").then(setThemes); }, []);
+
+    function save(e: React.FormEvent) {
+        e.preventDefault();
+        invoke<GlassTheme[]>("glass_theme_save", { name }).then(list => { setThemes(list); setName(""); }).catch(onError);
+    }
+
+    return (
+        <div className="dg-block">
+            <Heading tag="h3">{t.themes}</Heading>
+            <Paragraph>{t.themesHelp}</Paragraph>
+            {themes.length > 0 && (
+                <div className="dg-themes">
+                    {themes.map(theme => (
+                        <div className="dg-theme" key={theme.id}>
+                            <button type="button" className="dg-theme-use" onClick={() => onUse(theme.id)}>
+                                <span className="dg-thumb" style={theme.thumb ? { backgroundImage: `url("data:image/jpeg;base64,${theme.thumb}")` } : undefined}>
+                                    <span className="dg-swatch" style={{ background: theme.accent_color }} />
+                                </span>
+                                <span className="dg-theme-name">{theme.name}</span>
+                            </button>
+                            <button
+                                type="button"
+                                className="dg-theme-delete"
+                                aria-label={`${t.deleteTheme} ${theme.name}`}
+                                onClick={() => invoke<GlassTheme[]>("glass_theme_delete", { id: theme.id }).then(setThemes).catch(onError)}
+                            >×</button>
+                        </div>
+                    ))}
+                </div>
+            )}
+            <form className="dg-row" onSubmit={save}>
+                <input className="dg-name" type="text" maxLength={40} value={name} placeholder={t.themeName} aria-label={t.themeName} onChange={e => setName(e.currentTarget.value)} />
+                <Button type="submit" variant="secondary" disabled={!name.trim()}>{t.saveTheme}</Button>
+            </form>
+        </div>
+    );
 }
 
 function Slider({ label, value, max, step, format, onChange }: {
@@ -186,6 +247,7 @@ function GlassTab() {
     const [state, setState] = useState<GlassState | null>(null);
     const [enabled, setEnabled] = useState(true);
     const [error, setError] = useState("");
+    const [themesKey, setThemesKey] = useState(0);
     const file = useRef<HTMLInputElement>(null);
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     const queue = useRef<Promise<void>>(Promise.resolve());
@@ -232,12 +294,28 @@ function GlassTab() {
         timer.current = setTimeout(() => save(settings), 300);
     }
 
+    /** Passe à un thème enregistré, après les enregistrements en cours. */
+    function useSaved(id: string) {
+        clearTimeout(timer.current);
+        if (pending.current) save(pending.current);
+        queue.current = queue.current.then(async () => {
+            try {
+                const css = await invoke<string>("glass_theme_use", { id, backup: t.lastLook });
+                if (enabled) show(css);
+                setState(await invoke<GlassState>("glass_state"));
+                setError("");
+            } catch (e) {
+                setError(`${t.failed} ${e}`);
+            }
+        }).then(() => setThemesKey(k => k + 1));
+    }
+
     async function pick(e: React.ChangeEvent<HTMLInputElement>) {
         const input = e.currentTarget;
         const chosen = input.files?.[0];
         if (!chosen || !state) return;
         try {
-            save(state.settings, await readPicture(chosen));
+            save({ ...state.settings, wallpaper: "own" }, await readPicture(chosen));
         } catch {
             setError(t.badPicture);
         }
@@ -267,7 +345,15 @@ function GlassTab() {
                     <Paragraph>{t.pictureHelp}</Paragraph>
                     <div className="dg-row">
                         <Button onClick={() => file.current?.click()}>{state.has_picture ? t.change : t.choose}</Button>
-                        {state.has_picture && <Button variant="secondary" onClick={() => save(settings, "")}>{t.remove}</Button>}
+                        {state.has_picture && <Button variant="secondary" onClick={() => save({ ...settings, wallpaper: "own" }, "")}>{t.remove}</Button>}
+                        {state.omarchy_wallpaper && (
+                            <button
+                                type="button"
+                                className="dg-choice"
+                                aria-pressed={settings.wallpaper === "omarchy"}
+                                onClick={() => save({ ...settings, wallpaper: settings.wallpaper === "omarchy" ? "own" : "omarchy" })}
+                            >{t.desktopPicture}</button>
+                        )}
                         <input ref={file} type="file" accept="image/*" hidden onChange={pick} />
                     </div>
                 </div>
@@ -297,6 +383,8 @@ function GlassTab() {
                 <div className="dg-row">
                     <Button variant="secondary" onClick={() => change(DEFAULTS)}>{t.reset}</Button>
                 </div>
+
+                <Themes key={themesKey} t={t} onUse={useSaved} onError={e => setError(`${t.failed} ${e}`)} />
 
                 <Updates t={t} />
             </div>

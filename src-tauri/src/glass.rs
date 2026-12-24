@@ -63,11 +63,13 @@ pub struct GlassSettings {
   pub blur: f32,
   /// « picture », « omarchy », « violet » ou une couleur « #rrggbb ».
   pub accent: String,
+  /// « own » (l'image choisie dans l'appli) ou « omarchy » (le fond d'écran du bureau).
+  pub wallpaper: String,
 }
 
 impl Default for GlassSettings {
   fn default() -> Self {
-    Self { shade: 0.34, tint: 0.34, blur: 18.0, accent: "picture".into() }
+    Self { shade: 0.34, tint: 0.34, blur: 18.0, accent: "picture".into(), wallpaper: "own".into() }
   }
 }
 
@@ -82,6 +84,9 @@ impl GlassSettings {
     if !known && parse_hex(&self.accent).is_none() {
       self.accent = "picture".into();
     }
+    if self.wallpaper != "omarchy" {
+      self.wallpaper = "own".into();
+    }
     self
   }
 }
@@ -92,6 +97,7 @@ pub struct GlassState {
   settings: GlassSettings,
   has_picture: bool,
   omarchy: bool,
+  omarchy_wallpaper: bool,
   accent_color: String,
 }
 
@@ -226,9 +232,27 @@ fn picture_accent(img: &DynamicImage) -> Option<(f32, f32)> {
   Some(((best as f32 + 0.5) * 360.0 / BINS as f32, s.clamp(0.45, 0.85)))
 }
 
+fn omarchy_dir() -> Option<PathBuf> {
+  Some(dirs::home_dir()?.join(".local/state/omarchy/current"))
+}
+
+/// Fond d'écran Omarchy en cours, si c'est une image que nous savons lire.
+fn omarchy_wallpaper() -> Option<PathBuf> {
+  let path = fs::canonicalize(omarchy_dir()?.join("background")).ok()?;
+  image::ImageFormat::from_path(&path).is_ok_and(|f| f.reading_enabled()).then_some(path)
+}
+
+/// L'image de fond en vigueur, d'après les réglages.
+fn current_picture(settings: &GlassSettings) -> Option<Vec<u8>> {
+  match settings.wallpaper.as_str() {
+    "omarchy" => fs::read(omarchy_wallpaper()?).ok(),
+    _ => fs::read(picture_path()).ok(),
+  }
+}
+
 /// Couleur d'accent du thème Omarchy en cours (Linux).
 fn omarchy_accent() -> Option<(f32, f32)> {
-  let toml = fs::read_to_string(dirs::home_dir()?.join(".local/state/omarchy/current/theme/colors.toml")).ok()?;
+  let toml = fs::read_to_string(omarchy_dir()?.join("theme/colors.toml")).ok()?;
   let line = toml.lines().find(|l| l.trim_start().starts_with("accent"))?;
   let (r, g, b) = parse_hex(line.split('"').nth(1)?)?;
   let (h, s, _) = rgb_to_hsl(r, g, b);
@@ -391,7 +415,7 @@ pub fn ensure_theme() {
   }
 
   let settings = load_settings();
-  let picture = fs::read(picture_path()).ok();
+  let picture = current_picture(&settings);
   let key = render_key(&settings, picture.as_deref());
   if !first_time && current.as_deref().and_then(|css| css.lines().next()).is_some_and(|l| l.contains(&key)) {
     return;
@@ -414,7 +438,7 @@ pub fn set_wallpaper(picture: &str) -> Result<PathBuf, String> {
   } else {
     Some(fs::read(picture).map_err(|e| format!("Cannot read picture {picture}: {e}"))?)
   };
-  store(&load_settings(), Some(bytes))?;
+  store(&GlassSettings { wallpaper: "own".into(), ..load_settings() }, Some(bytes))?;
   Ok(theme_path())
 }
 
@@ -423,7 +447,7 @@ fn store(settings: &GlassSettings, picture: Option<Option<Vec<u8>>>) -> Result<S
   let changed = picture.is_some();
   let bytes = match picture {
     Some(p) => p,
-    None => fs::read(picture_path()).ok(),
+    None => current_picture(settings),
   };
   // Le rendu d'abord : une image invalide ne remplace jamais celle en place.
   let css = save(settings, bytes.as_deref())?;
@@ -440,12 +464,13 @@ fn store(settings: &GlassSettings, picture: Option<Option<Vec<u8>>>) -> Result<S
 
 fn state() -> GlassState {
   let settings = load_settings();
-  let picture = fs::read(picture_path()).ok();
+  let picture = current_picture(&settings);
   let img = picture.as_deref().and_then(|b| decode(b).ok());
   let (h, s) = resolve_accent(&settings.accent, img.as_ref());
   GlassState {
     has_picture: img.is_some(),
     omarchy: omarchy_accent().is_some(),
+    omarchy_wallpaper: omarchy_wallpaper().is_some(),
     accent_color: hex(h, s, button_lightness(h, s)),
     settings,
   }
@@ -471,6 +496,189 @@ pub async fn glass_apply(settings: GlassSettings, picture: Option<String>) -> Re
   })
   .await
   .map_err(|e| e.to_string())?
+}
+
+/// Le thème en place, pour l'appliquer sans recharger la page.
+#[tauri::command]
+pub async fn glass_css() -> Result<String, String> {
+  tauri::async_runtime::spawn_blocking(|| fs::read_to_string(theme_path()).map_err(|e| e.to_string()))
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+// ---------------------------------------------------------------- thèmes enregistrés
+
+/// Un thème enregistré : `<config>/glass-themes/<id>/`, avec ses réglages et sa propre copie de l'image.
+#[derive(Serialize, Deserialize)]
+struct SavedTheme {
+  name: String,
+  settings: GlassSettings,
+  /// Petit aperçu JPEG en base64 ; vide sans image.
+  #[serde(default)]
+  thumb: String,
+  #[serde(default)]
+  accent_color: String,
+}
+
+#[derive(Serialize)]
+pub struct ThemeCard {
+  id: String,
+  name: String,
+  thumb: String,
+  accent_color: String,
+}
+
+const THEMES_MAX: usize = 60;
+const THEME_NAME_MAX: usize = 40;
+
+fn themes_dir() -> PathBuf {
+  get_config_dir().join("glass-themes")
+}
+
+/// Dossier d'un thème, d'après son nom : même nom, même dossier, et aucun nom ne sort du dossier.
+fn theme_id(name: &str) -> String {
+  Sha256::digest(name.to_lowercase()).iter().take(8).map(|b| format!("{b:02x}")).collect()
+}
+
+fn saved_theme_dir(id: &str) -> Result<PathBuf, String> {
+  if id.len() == 16 && id.bytes().all(|b| b.is_ascii_hexdigit()) {
+    Ok(themes_dir().join(id))
+  } else {
+    Err("Unknown theme".into())
+  }
+}
+
+fn read_saved(id: &str) -> Result<SavedTheme, String> {
+  let text = fs::read_to_string(saved_theme_dir(id)?.join("theme.json")).map_err(|e| e.to_string())?;
+  serde_json::from_str(&text).map_err(|e| e.to_string())
+}
+
+fn saved_themes() -> Vec<ThemeCard> {
+  let mut cards: Vec<ThemeCard> = fs::read_dir(themes_dir())
+    .into_iter()
+    .flatten()
+    .flatten()
+    .filter_map(|e| {
+      let id = e.file_name().into_string().ok()?;
+      let t = read_saved(&id).ok()?;
+      Some(ThemeCard { id, name: t.name, thumb: t.thumb, accent_color: t.accent_color })
+    })
+    .collect();
+  cards.sort_by_key(|c| c.name.to_lowercase());
+  cards
+}
+
+fn save_theme(name: &str) -> Result<(), String> {
+  let name: String = name.trim().chars().filter(|c| !c.is_control()).take(THEME_NAME_MAX).collect();
+  if name.is_empty() {
+    return Err("A theme needs a name".into());
+  }
+  let dir = saved_theme_dir(&theme_id(&name))?;
+  if !dir.exists() && saved_themes().len() >= THEMES_MAX {
+    return Err(format!("{THEMES_MAX} themes at most"));
+  }
+  let settings = load_settings();
+  let picture = current_picture(&settings);
+  let img = picture.as_deref().and_then(|b| decode(b).ok());
+  let thumb = img.as_ref().map(|i| jpeg_base64(&i.thumbnail(320, 180).to_rgb8(), 75)).transpose()?.unwrap_or_default();
+  let (h, s) = resolve_accent(&settings.accent, img.as_ref());
+  match picture.filter(|_| settings.wallpaper == "own") {
+    Some(bytes) => write_atomic(&dir.join("source"), &bytes)?,
+    None => drop(fs::remove_file(dir.join("source"))),
+  }
+  let theme = SavedTheme { name, thumb, accent_color: hex(h, s, button_lightness(h, s)), settings };
+  write_atomic(&dir.join("theme.json"), serde_json::to_string(&theme).map_err(|e| e.to_string())?.as_bytes())
+}
+
+/// L'aspect en cours est-il déjà l'un des thèmes enregistrés ?
+fn is_saved(settings: &GlassSettings) -> bool {
+  let own = |dir: PathBuf| (settings.wallpaper == "own").then(|| fs::read(dir.join("source")).ok()).flatten();
+  let picture = (settings.wallpaper == "own").then(|| current_picture(settings)).flatten();
+  saved_themes().iter().any(|c| {
+    read_saved(&c.id).is_ok_and(|t| t.settings == *settings) && own(themes_dir().join(&c.id)) == picture
+  })
+}
+
+/// `backup` : nom sous lequel garder l'aspect en cours s'il n'est enregistré nulle part.
+fn use_theme(id: &str, backup: &str) -> Result<String, String> {
+  let settings = read_saved(id)?.settings.sane();
+  if theme_id(backup) != id && !is_saved(&load_settings()) {
+    save_theme(backup)?;
+  }
+  // Avec le fond d'écran du bureau, l'image choisie dans l'appli reste de côté, telle quelle.
+  let picture = (settings.wallpaper == "own").then(|| fs::read(themes_dir().join(id).join("source")).ok());
+  store(&settings, picture)
+}
+
+fn delete_theme(id: &str) -> Result<(), String> {
+  let dir = saved_theme_dir(id)?;
+  for file in ["source", "theme.json"] {
+    let _ = fs::remove_file(dir.join(file));
+  }
+  fs::remove_dir(dir).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn glass_themes() -> Result<Vec<ThemeCard>, String> {
+  tauri::async_runtime::spawn_blocking(saved_themes).await.map_err(|e| e.to_string())
+}
+
+/// Enregistre le thème en cours sous ce nom (remplace celui du même nom).
+#[tauri::command]
+pub async fn glass_theme_save(name: String) -> Result<Vec<ThemeCard>, String> {
+  tauri::async_runtime::spawn_blocking(move || save_theme(&name).map(|()| saved_themes()))
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Passe à un thème enregistré et renvoie son CSS.
+#[tauri::command]
+pub async fn glass_theme_use(id: String, backup: String) -> Result<String, String> {
+  tauri::async_runtime::spawn_blocking(move || use_theme(&id, &backup)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn glass_theme_delete(id: String) -> Result<Vec<ThemeCard>, String> {
+  tauri::async_runtime::spawn_blocking(move || delete_theme(&id).map(|()| saved_themes()))
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+// ---------------------------------------------------------------- suivi du bureau
+
+/// Suit en direct le thème et le fond d'écran d'Omarchy quand les réglages le demandent.
+#[cfg(target_os = "linux")]
+pub fn follow_omarchy(app: tauri::AppHandle<crate::Runtime>) {
+  use tauri::Manager;
+
+  if omarchy_dir().is_none_or(|d| !d.exists()) {
+    return;
+  }
+  let look = || {
+    let wallpaper = omarchy_wallpaper();
+    let modified = wallpaper.as_ref().and_then(|p| fs::metadata(p).ok()?.modified().ok());
+    (format!("{:?}", omarchy_accent()), wallpaper, modified)
+  };
+  std::thread::spawn(move || {
+    let mut last = look();
+    loop {
+      std::thread::sleep(std::time::Duration::from_secs(2));
+      let now = look();
+      // Pendant un changement de thème, Omarchy retire puis remet ses fichiers : on attend la suite.
+      if now == last || now.1.is_none() {
+        continue;
+      }
+      last = now;
+      let settings = load_settings();
+      if settings.accent != "omarchy" && settings.wallpaper != "omarchy" {
+        continue;
+      }
+      ensure_theme();
+      if let Some(win) = app.get_webview_window("main") {
+        let _ = win.eval("window.__DIONYSOS_THEME__?.()");
+      }
+    }
+  });
 }
 
 #[cfg(test)]
@@ -528,9 +736,24 @@ mod tests {
 
   #[test]
   fn settings_are_bounded() {
-    let s = GlassSettings { shade: 9.0, tint: -1.0, blur: f32::NAN, accent: "red; }".into() }.sane();
+    let s = GlassSettings { shade: 9.0, tint: -1.0, blur: f32::NAN, accent: "red; }".into(), wallpaper: "x".into() }.sane();
     assert_eq!((s.shade, s.tint, s.blur, s.accent.as_str()), (0.9, 0.0, 18.0, "picture"));
     assert_eq!(GlassSettings { accent: "#12abEF".into(), ..Default::default() }.sane().accent, "#12abEF");
+  }
+
+  #[test]
+  fn a_theme_name_never_leaves_its_folder() {
+    for name in ["../../etc", "a/b", "Été ☀"] {
+      assert!(saved_theme_dir(&theme_id(name)).unwrap().starts_with(themes_dir()));
+    }
+    assert_eq!(theme_id("Nuit"), theme_id("nuit"));
+    assert!(["../../../../tmp/x", "", "0123456789abcde/"].iter().all(|id| saved_theme_dir(id).is_err()));
+  }
+
+  #[test]
+  fn settings_from_older_versions_still_load() {
+    let old: GlassSettings = serde_json::from_str(r#"{"shade":0.5,"tint":0.2,"blur":10,"accent":"violet"}"#).unwrap();
+    assert_eq!((old.shade, old.wallpaper.as_str()), (0.5, "own"));
   }
 
   #[test]

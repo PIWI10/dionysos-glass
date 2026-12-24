@@ -57,13 +57,16 @@
     background: var(--background-mod-subtle);
 }
 
-.dg-choice[aria-checked="true"] {
+.dg-choice[aria-checked="true"],
+.dg-choice[aria-pressed="true"] {
     background: var(--background-mod-strong);
     border-color: var(--border-strong);
     color: var(--text-strong);
 }
 
 .dg-choice:focus-visible,
+.dg-theme button:focus-visible,
+.dg-name:focus-visible,
 .dg-slider input:focus-visible {
     outline: 2px solid var(--dg-accent, var(--brand-500));
     outline-offset: 2px;
@@ -87,4 +90,77 @@
     height: 100%;
     opacity: 0;
     cursor: pointer;
+}
+
+.dg-themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.dg-theme {
+    position: relative;
+}
+
+.dg-theme button {
+    border: 0;
+    background: transparent;
+    color: var(--text-default);
+    font: inherit;
+    cursor: pointer;
+}
+
+.dg-theme-use {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border-radius: 10px;
+    text-align: start;
+}
+
+.dg-thumb {
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 16 / 9;
+    padding: 8px;
+    border: 1px solid var(--border-normal);
+    border-radius: 10px;
+    background: var(--dg-night, #14121c) center / cover;
+}
+
+.dg-theme-use:hover .dg-thumb {
+    border-color: var(--dg-accent, var(--brand-500));
+}
+
+.dg-theme-name {
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dg-theme .dg-theme-delete {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: rgb(10 9 16 / 65%);
+    color: #fff;
+    line-height: 1;
+}
+
+.dg-name {
+    flex: 1;
+    min-width: 160px;
+    padding: 9px 12px;
+    border: 1px solid var(--border-normal);
+    border-radius: 8px;
+    background: rgb(10 9 16 / 35%);
+    color: var(--text-default);
+    font: inherit;
+    font-size: 14px;
 }

@@ -1,0 +1,16 @@
+{
+  "tooltip.idle": "Dionysos Glass : aucun appel",
+  "tooltip.call": "%1. Clic droit : couper le micro",
+  "people": {
+    "one": "%1 personne",
+    "other": "%1 personnes"
+  },
+  "idle": "Aucun appel",
+  "mute": "Couper le micro",
+  "unmute": "Rouvrir le micro",
+  "deafen": "Couper le son",
+  "undeafen": "Remettre le son",
+  "camera.on": "Allumer la caméra",
+  "camera.off": "Éteindre la caméra",
+  "leave": "Quitter l'appel"
+}

@@ -39,6 +39,13 @@ pub struct Args {
     meta = "PICTURE"
   )]
   pub wallpaper: Option<String>,
+
+  #[cfg(unix)]
+  #[options(
+    help = "Dionysos Glass: act on the running app's call, then exit (toggle-mute, mute, unmute, toggle-deafen, toggle-camera, leave, status, follow)",
+    meta = "ACTION"
+  )]
+  pub call: Option<String>,
 }
 
 impl Args {
@@ -72,6 +79,11 @@ pub fn is_safemode() -> bool {
 
 pub fn is_startup() -> bool {
   PARSED_ARGS.startup
+}
+
+#[cfg(unix)]
+pub fn get_call() -> Option<String> {
+  PARSED_ARGS.call.clone()
 }
 
 pub fn get_proxy() -> Option<String> {

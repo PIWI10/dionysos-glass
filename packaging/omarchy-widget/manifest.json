@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "piwi.dionysos-glass",
+  "name": "Dionysos Glass",
+  "version": "1.0.0",
+  "author": "PIWI10",
+  "description": "Current Discord voice channel, microphone and headset, from the Dionysos Glass app",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Dionysos Glass",
+    "description": "Current Discord voice channel, microphone and headset",
+    "category": "Communication",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

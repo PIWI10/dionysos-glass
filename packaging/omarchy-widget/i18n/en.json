@@ -1,0 +1,16 @@
+{
+  "tooltip.idle": "Dionysos Glass: not in a call",
+  "tooltip.call": "%1. Right-click to mute",
+  "people": {
+    "one": "%1 person",
+    "other": "%1 people"
+  },
+  "idle": "Not in a call",
+  "mute": "Mute",
+  "unmute": "Unmute",
+  "deafen": "Deafen",
+  "undeafen": "Undeafen",
+  "camera.on": "Turn on camera",
+  "camera.off": "Turn off camera",
+  "leave": "Leave the call"
+}
