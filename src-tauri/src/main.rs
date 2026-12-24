@@ -433,6 +433,8 @@ fn main() {
       release::update_check,
       release::glass_version,
       release::glass_update_status,
+      release::glass_previous_version,
+      release::glass_rollback,
       glass::glass_state,
       glass::glass_apply,
       glass::glass_css,
@@ -545,9 +547,9 @@ fn main() {
 
       let config = get_config();
       let preinject = PREINJECT.clone();
-      let title = format!("Dionysos Glass - v{}", app.package_info().version);
+      let title = "Dionysos Glass";
       let mut win = WebviewWindowBuilder::new(app, "main", url_ext)
-        .title(title.as_str())
+        .title(title)
         .resizable(true)
         .min_inner_size(800.0, 600.0)
         .disable_drag_drop_handler()

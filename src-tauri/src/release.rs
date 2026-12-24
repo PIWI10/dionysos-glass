@@ -5,22 +5,27 @@
 //!   téléchargé sans accord : la fenêtre « mise à jour disponible » appelle `do_update` sur « oui »
 //!   (ou toute seule si l'utilisateur a activé la mise à jour automatique dans les réglages).
 //! - `do_update` télécharge le paquet de ce système, vérifie sa somme SHA-256, puis :
-//!   Linux, remplace le dossier de l'appli et relance ; Windows, lance l'installeur ; macOS, ouvre la
-//!   page de la version. L'adresse est fixe : la page ne peut pas en fournir une autre.
+//!   Linux, remplace le dossier de l'appli et relance ; Windows, lance l'installeur ; macOS, remplace
+//!   l'appli par celle du .dmg et relance. L'adresse est fixe : la page ne peut pas en fournir une autre.
+//! - `glass_rollback` réinstalle de la même façon la version publiée juste avant celle-ci, et l'alerte
+//!   de mise à jour ne propose plus la version quittée.
 //! - Paquet .deb : il n'y a pas de dépôt apt, l'alerte ouvre donc la page de la version. Autres
 //!   paquets (AUR…) et dossiers de compilation : rien, le gestionnaire de paquets s'en charge.
 
 #[cfg(target_os = "linux")]
 use std::path::Path;
-#[cfg(not(target_os = "macos"))]
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use sha2::{Digest, Sha256};
 
-use crate::{log, util::http::update_client};
+use crate::{
+  log,
+  util::{http::update_client, paths::get_config_dir},
+};
 
 const FEED: &str = "https://api.github.com/repos/PIWI10/dionysos-glass/releases/latest";
+const FEED_ALL: &str = "https://api.github.com/repos/PIWI10/dionysos-glass/releases?per_page=30";
 const PAGE: &str = "https://github.com/PIWI10/dionysos-glass/releases/latest";
 const VERSION: &str = include_str!("../../VERSION");
 
@@ -75,28 +80,54 @@ fn client() -> reqwest::Client {
   update_client(test_feed().is_none())
 }
 
-async fn latest() -> Res<Option<Release>> {
+async fn feed(url: &str) -> Res<serde_json::Value> {
   let text = client()
-    .get(test_feed().unwrap_or_else(|| FEED.into()))
+    .get(url)
     .header("User-Agent", "dionysos-glass")
     .send()
     .await?
     .error_for_status()?
     .text()
     .await?;
-  let json: serde_json::Value = serde_json::from_str(&text)?;
-  let tag = json["tag_name"].as_str().ok_or("no tag_name in the release")?.to_string();
-  if !is_newer(&tag, VERSION) {
-    return Ok(None);
-  }
+  Ok(serde_json::from_str(&text)?)
+}
+
+/// Version publiée, si elle a un paquet pour ce système et sa somme.
+fn release_from(json: &serde_json::Value) -> Option<Release> {
   let url = |name: &str| {
     json["assets"].as_array()?.iter().find(|a| a["name"] == name)?["browser_download_url"].as_str().map(String::from)
   };
-  // Version publiée sans paquet pour ce système : rien à proposer.
-  Ok(match (url(ASSET), url("SHA256SUMS")) {
-    (Some(asset_url), Some(sums_url)) => Some(Release { tag, asset_url, sums_url }),
-    _ => None,
-  })
+  Some(Release { tag: json["tag_name"].as_str()?.to_string(), asset_url: url(ASSET)?, sums_url: url("SHA256SUMS")? })
+}
+
+async fn latest() -> Res<Option<Release>> {
+  let json = feed(&test_feed().unwrap_or_else(|| FEED.into())).await?;
+  Ok(release_from(&json).filter(|r| is_newer(&r.tag, VERSION)))
+}
+
+/// La plus récente des versions plus anciennes que `current`.
+fn previous_in(releases: &serde_json::Value, current: &str) -> Option<Release> {
+  releases
+    .as_array()?
+    .iter()
+    .filter(|r| r["draft"] != true && r["prerelease"] != true)
+    .filter_map(release_from)
+    .filter(|r| is_newer(current, &r.tag))
+    .max_by_key(|r| parse_version(&r.tag))
+}
+
+async fn previous() -> Res<Option<Release>> {
+  let url = std::env::var("DIONYSOS_UPDATE_FEED_ALL").unwrap_or_else(|_| FEED_ALL.into());
+  Ok(previous_in(&feed(&url).await?, VERSION))
+}
+
+/// Version quittée par un retour en arrière : l'alerte automatique ne la repropose pas.
+fn skipped_path() -> PathBuf {
+  get_config_dir().join("skipped-version")
+}
+
+fn is_skipped(tag: &str) -> bool {
+  std::fs::read_to_string(skipped_path()).is_ok_and(|s| parse_version(&s).is_some() && parse_version(&s) == parse_version(tag))
 }
 
 /// Dossier de l'appli si elle a été posée par `install.sh` (et peut donc se remplacer elle-même).
@@ -162,6 +193,10 @@ pub async fn update_check() -> Vec<String> {
     return vec![];
   }
   match latest().await {
+    Ok(Some(r)) if is_skipped(&r.tag) => {
+      log!("{} non proposée : quittée par un retour en arrière", r.tag);
+      vec![]
+    }
     Ok(Some(r)) => {
       log!("Mise à jour disponible : {} (ici {})", r.tag, VERSION.trim());
       // Nom attendu par la fenêtre de mise à jour (plugin Shelter de Dorion).
@@ -289,9 +324,70 @@ fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> 
   Ok(())
 }
 
+/// L'appli en place (`….app`), si elle peut être remplacée : ni ouverte depuis le .dmg, ni déplacée par
+/// macOS dans un dossier provisoire en lecture seule (appli jamais rangée après son téléchargement).
 #[cfg(target_os = "macos")]
-fn install(_app: &tauri::AppHandle<crate::Runtime>, _package: Vec<u8>) -> Res<()> {
-  Ok(open::that(PAGE)?)
+fn own_bundle() -> Option<PathBuf> {
+  let exe = std::env::current_exe().ok()?;
+  let bundle = exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app"))?.to_path_buf();
+  let movable = !bundle.starts_with("/Volumes") && !bundle.to_string_lossy().contains("/AppTranslocation/");
+  let probe = bundle.parent()?.join(format!(".dionysos-glass-{}", std::process::id()));
+  let writable = std::fs::create_dir(&probe).and_then(|()| std::fs::remove_dir(&probe)).is_ok();
+  (movable && writable).then_some(bundle)
+}
+
+#[cfg(target_os = "macos")]
+fn run(program: &str, args: &[&std::ffi::OsStr]) -> Res<()> {
+  let out = std::process::Command::new(program).args(args).output()?;
+  if out.status.success() {
+    return Ok(());
+  }
+  Err(format!("{program}: {}", String::from_utf8_lossy(&out.stderr).trim()).into())
+}
+
+/// Sort l'appli du .dmg, vérifie sa signature, prend la place de l'ancienne et relance. L'ancienne est
+/// remise si quelque chose échoue.
+#[cfg(target_os = "macos")]
+fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> {
+  use std::{fs, os::unix::process::CommandExt};
+  let bundle = own_bundle().ok_or("move Dionysos Glass to the Applications folder first")?;
+  let parent = bundle.parent().ok_or("no folder")?;
+  // À côté de l'appli : un renommage n'est instantané que sur le même disque.
+  let work = parent.join(format!(".dionysos-glass-update-{}", std::process::id()));
+  fs::create_dir(&work)?;
+  let (image, mount, new, old) = (work.join(ASSET), work.join("mnt"), work.join("new.app"), work.join("old.app"));
+  let result = (|| -> Res<()> {
+    fs::write(&image, package)?;
+    fs::create_dir(&mount)?;
+    run("hdiutil", &["attach".as_ref(), "-nobrowse".as_ref(), "-readonly".as_ref(), "-mountpoint".as_ref(), mount.as_ref(), image.as_ref()])?;
+    let copied = fs::read_dir(&mount)?
+      .flatten()
+      .map(|e| e.path())
+      .find(|p| p.extension().is_some_and(|e| e == "app"))
+      .ok_or_else(|| "no app in the package".into())
+      .and_then(|source| run("ditto", &[source.as_ref(), new.as_ref()]));
+    let _ = run("hdiutil", &["detach".as_ref(), "-force".as_ref(), mount.as_ref()]);
+    copied?;
+    run("codesign", &["--verify".as_ref(), "--deep".as_ref(), "--strict".as_ref(), new.as_ref()])?;
+    fs::rename(&bundle, &old)?;
+    if let Err(e) = fs::rename(&new, &bundle) {
+      fs::rename(&old, &bundle)?;
+      return Err(e.into());
+    }
+    Ok(())
+  })();
+  if let Err(e) = result {
+    let _ = fs::remove_dir_all(&work);
+    return Err(e);
+  }
+  std::process::Command::new("sh")
+    .args(["-c", "sleep 2; rm -rf \"$1\"; open \"$0\""])
+    .arg(&bundle)
+    .arg(&work)
+    .process_group(0)
+    .spawn()?;
+  app.exit(0);
+  Ok(())
 }
 
 async fn update(app: &tauri::AppHandle<crate::Runtime>) -> Res<()> {
@@ -303,15 +399,52 @@ async fn update(app: &tauri::AppHandle<crate::Runtime>) -> Res<()> {
   if from_deb() {
     return Ok(open::that(PAGE)?);
   }
-  let package = if cfg!(target_os = "macos") { vec![] } else { verified_package(&release).await? };
-  install(app, package)
+  // Demandée exprès : un retour en arrière passé ne compte plus.
+  let _ = std::fs::remove_file(skipped_path());
+  install(app, verified_package(&release).await?)
+}
+
+/// La fenêtre de Dorion et la page de réglages peuvent demander une installation toutes les deux : une seule à la fois.
+static RUNNING: AtomicBool = AtomicBool::new(false);
+
+/// Version précédente, pour la page de réglages ; rien si cette installation ne peut pas se remplacer.
+#[tauri::command]
+pub async fn glass_previous_version() -> Option<String> {
+  if !can_update() || from_deb() {
+    return None;
+  }
+  let release = previous().await.inspect_err(|e| log!("Version précédente inconnue : {e}")).ok()??;
+  Some(release.tag.trim_start_matches("glass-").to_string())
+}
+
+/// Réinstalle la version publiée juste avant celle-ci.
+#[tauri::command]
+pub async fn glass_rollback(app: tauri::AppHandle<crate::Runtime>) -> Result<(), String> {
+  if !can_update() || from_deb() {
+    return Err("this install is managed by a package manager".into());
+  }
+  if RUNNING.swap(true, Ordering::SeqCst) {
+    return Ok(());
+  }
+  let result = async {
+    let release = previous().await?.ok_or("no earlier version")?;
+    log!("Retour à {}…", release.tag);
+    let package = verified_package(&release).await?;
+    std::fs::write(skipped_path(), VERSION.trim())?;
+    install(&app, package)
+  }
+  .await;
+  RUNNING.store(false, Ordering::SeqCst);
+  result.map_err(|e: Box<dyn std::error::Error + Send + Sync>| {
+    log!("Retour en arrière impossible : {e}");
+    let _ = std::fs::remove_file(skipped_path());
+    e.to_string()
+  })
 }
 
 /// `to_update` vient de la fenêtre de Dorion ; seule notre version peut être installée.
 #[tauri::command]
 pub async fn do_update(app: tauri::AppHandle<crate::Runtime>, to_update: Vec<String>) -> Result<(), String> {
-  // La fenêtre de Dorion et la page de réglages peuvent la demander toutes les deux : une seule à la fois.
-  static RUNNING: AtomicBool = AtomicBool::new(false);
   if to_update.is_empty() || RUNNING.swap(true, Ordering::SeqCst) {
     return Ok(());
   }
@@ -355,6 +488,23 @@ mod tests {
     assert!(!is_newer("glass-7.1.0-r5", "7.1.0-r5"));
     assert!(!is_newer("v9.0.0", "7.1.0"));
     assert!(parse_version(VERSION).is_some());
+  }
+
+  #[test]
+  fn the_previous_version_is_the_newest_older_one() {
+    let release = |tag: &str, draft: bool| {
+      let asset = |name: &str| serde_json::json!({"name": name, "browser_download_url": format!("https://x/{tag}/{name}")});
+      serde_json::json!({"tag_name": tag, "draft": draft, "prerelease": false, "assets": [asset(ASSET), asset("SHA256SUMS")]})
+    };
+    let mut no_package = release("glass-7.1.0-r8", false);
+    no_package["assets"] = serde_json::json!([]);
+    let all = serde_json::json!([
+      release("glass-7.1.0-r10", false), release("glass-7.1.0-r9", false), no_package, release("glass-7.1.0-r7", true),
+      release("glass-7.1.0-r2", false), release("glass-7.1.0-r6", false), {"tag_name": "nightly", "assets": []},
+    ]);
+    assert_eq!(previous_in(&all, "7.1.0-r9").unwrap().tag, "glass-7.1.0-r6");
+    assert_eq!(previous_in(&all, "2027.1.0").unwrap().tag, "glass-7.1.0-r10");
+    assert!(previous_in(&all, "7.1.0-r2").is_none());
   }
 
   #[test]

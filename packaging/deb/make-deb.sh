@@ -29,6 +29,7 @@ Architecture: amd64
 Maintainer: PIWI10 <150927871+PIWI10@users.noreply.github.com>
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
 Depends: libgtk-3-0t64 | libgtk-3-0, libayatana-appindicator3-1, libnss3, libgbm1, libasound2t64 | libasound2, libxkbcommon-x11-0
+Recommends: pipewire-bin
 Section: net
 Priority: optional
 Homepage: https://github.com/PIWI10/dionysos-glass

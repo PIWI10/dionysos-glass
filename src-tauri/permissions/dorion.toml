@@ -33,6 +33,8 @@ commands.allow = [
   "update_check",
   "glass_version",
   "glass_update_status",
+  "glass_previous_version",
+  "glass_rollback",
   "glass_state",
   "glass_apply",
   "glass_css",

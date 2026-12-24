@@ -46,6 +46,8 @@ const FR = {
     available: "Une nouvelle version est disponible. L'appli va se fermer, se mettre à jour et se relancer : termine ton appel d'abord.",
     install: "Installer et relancer",
     installing: "Téléchargement en cours. L'appli se relancera toute seule.",
+    goBack: "Revenir à la version %s",
+    goBackHelp: "Si cette version te pose un problème. L'appli va se fermer et se rouvrir ; tes réglages sont gardés.",
     failed: "L'enregistrement a échoué :",
 };
 
@@ -85,6 +87,8 @@ const EN: typeof FR = {
     available: "A new version is available. The app will close, update and reopen: finish your call first.",
     install: "Install and restart",
     installing: "Downloading. The app will reopen by itself.",
+    goBack: "Go back to version %s",
+    goBackHelp: "If this version gives you trouble. The app will close and reopen; your settings are kept.",
     failed: "Saving failed:",
 };
 
@@ -199,8 +203,12 @@ function Updates({ t }: { t: typeof FR; }) {
     const [version, setVersion] = useState("");
     const [status, setStatus] = useState<"idle" | "checking" | "none" | "managed" | "available" | "installing">("idle");
     const [error, setError] = useState("");
+    const [previous, setPrevious] = useState<string | null>(null);
 
-    useEffect(() => { invoke<string>("glass_version").then(setVersion); }, []);
+    useEffect(() => {
+        invoke<string>("glass_version").then(setVersion);
+        invoke<string | null>("glass_previous_version").then(setPrevious).catch(() => { });
+    }, []);
 
     async function check() {
         setStatus("checking");
@@ -215,6 +223,11 @@ function Updates({ t }: { t: typeof FR; }) {
     function install() {
         setStatus("installing");
         invoke("do_update", { toUpdate: ["dorion"] }).catch(fail);
+    }
+
+    function goBack() {
+        setStatus("installing");
+        invoke("glass_rollback").catch(fail);
     }
 
     function fail(e: unknown) {
@@ -237,7 +250,9 @@ function Updates({ t }: { t: typeof FR; }) {
                     : <Button variant="secondary" disabled={status === "checking" || status === "installing"} onClick={check}>
                         {status === "checking" ? t.checking : t.check}
                     </Button>}
+                {previous && status !== "installing" && <Button variant="secondary" onClick={goBack}>{t.goBack.replace("%s", previous)}</Button>}
             </div>
+            {previous && <Paragraph>{t.goBackHelp}</Paragraph>}
         </div>
     );
 }
