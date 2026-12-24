@@ -109,6 +109,10 @@ fn dump() -> Option<Vec<Value>> {
   serde_json::from_slice(&out.stdout).ok()
 }
 
+fn has_sound(dump: &[Value]) -> bool {
+  dump.iter().any(|o| props(o).is_some_and(|p| text(p, "media.class").starts_with("Audio/Sink")))
+}
+
 /// Cette appli et tous ses processus (le son de Chromium sort d'un processus à part).
 fn our_processes() -> HashSet<u64> {
   let parents: Vec<(u64, u64)> = std::fs::read_dir("/proc")
@@ -216,7 +220,14 @@ fn start() -> Result<(u32, &'static str), String> {
 #[tauri::command]
 pub async fn share_audio_start() -> Result<(u32, &'static str), String> {
   tauri::async_runtime::spawn_blocking(|| {
-    if dump().is_none() || Command::new("pw-link").arg("--version").stdout(Stdio::null()).status().is_err() {
+    let Some(dump) = dump() else {
+      return Err("PipeWire tools (pw-dump, pw-link, pw-loopback) not found".to_string());
+    };
+    // PipeWire présent pour la vidéo seulement, le son étant tenu par PulseAudio (Ubuntu 22.04) : rien à mélanger.
+    if !has_sound(&dump) {
+      return Err("the sound of this computer does not go through PipeWire".to_string());
+    }
+    if Command::new("pw-link").arg("--version").stdout(Stdio::null()).status().is_err() {
       return Err("PipeWire tools (pw-dump, pw-link, pw-loopback) not found".to_string());
     }
     start()
@@ -265,6 +276,7 @@ mod tests {
     let links = missing_links(&dump, &HashSet::from([300]));
     assert_eq!(links, vec![(22, 12), (41, 11), (41, 12)]);
     assert!(missing_links(&dump[3..], &HashSet::new()).is_empty(), "no mixer, no link");
+    assert!(has_sound(&dump) && !has_sound(&dump[3..]));
   }
 
   #[test]

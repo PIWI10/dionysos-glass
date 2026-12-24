@@ -20,6 +20,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use sha2::{Digest, Sha256};
 
 use crate::{
+  config::{get_config, set_config},
   log,
   util::{http::update_client, paths::get_config_dir},
 };
@@ -124,6 +125,17 @@ async fn previous() -> Res<Option<Release>> {
 /// Version quittée par un retour en arrière : l'alerte automatique ne la repropose pas.
 fn skipped_path() -> PathBuf {
   get_config_dir().join("skipped-version")
+}
+
+/// Au démarrage : la version quittée est de nouveau en place, donc réinstallée exprès. On oublie le retour
+/// en arrière et l'alerte se rallume.
+pub fn forget_rollback() {
+  if is_skipped(VERSION) {
+    let _ = std::fs::remove_file(skipped_path());
+    let mut config = get_config();
+    config.update_notify = Some(true);
+    set_config(config);
+  }
 }
 
 fn is_skipped(tag: &str) -> bool {
@@ -407,10 +419,15 @@ async fn update(app: &tauri::AppHandle<crate::Runtime>) -> Res<()> {
 /// La fenêtre de Dorion et la page de réglages peuvent demander une installation toutes les deux : une seule à la fois.
 static RUNNING: AtomicBool = AtomicBool::new(false);
 
+/// Retour en arrière possible ici ? Pas encore essayé sous Windows, donc pas proposé.
+fn can_rollback() -> bool {
+  can_update() && !from_deb() && !cfg!(target_os = "windows")
+}
+
 /// Version précédente, pour la page de réglages ; rien si cette installation ne peut pas se remplacer.
 #[tauri::command]
 pub async fn glass_previous_version() -> Option<String> {
-  if !can_update() || from_deb() {
+  if !can_rollback() {
     return None;
   }
   let release = previous().await.inspect_err(|e| log!("Version précédente inconnue : {e}")).ok()??;
@@ -420,7 +437,7 @@ pub async fn glass_previous_version() -> Option<String> {
 /// Réinstalle la version publiée juste avant celle-ci.
 #[tauri::command]
 pub async fn glass_rollback(app: tauri::AppHandle<crate::Runtime>) -> Result<(), String> {
-  if !can_update() || from_deb() {
+  if !can_rollback() {
     return Err("this install is managed by a package manager".into());
   }
   if RUNNING.swap(true, Ordering::SeqCst) {
@@ -431,6 +448,13 @@ pub async fn glass_rollback(app: tauri::AppHandle<crate::Runtime>) -> Result<(),
     log!("Retour à {}…", release.tag);
     let package = verified_package(&release).await?;
     std::fs::write(skipped_path(), VERSION.trim())?;
+    let mut config = get_config();
+    config.autoupdate = Some(false);
+    // Les versions d'avant 2026.12 ne connaissent pas ce fichier : elles reproposeraient celle-ci à chaque lancement.
+    if parse_version(&release.tag) < Some((2026, 12, 0, 1)) {
+      config.update_notify = Some(false);
+    }
+    set_config(config);
     install(&app, package)
   }
   .await;

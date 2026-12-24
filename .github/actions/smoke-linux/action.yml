@@ -42,6 +42,7 @@ runs:
         DORION_EXTRA_CEF_ARGS: disable-gpu
         SMOKE_LINUX: '1'
         APP: ${{ inputs.command }}
+        NEEDS_REMOTE: ${{ github.workflow == 'Glass release' }}
         SHOT: screenshot-${{ inputs.name }}.png
       run: |
         Xvfb :7 -screen 0 1600x1000x24 -noreset > /dev/null 2>&1 &
@@ -59,8 +60,13 @@ runs:
         for _ in $(seq 20); do grep -qE "est à jour|Mise à jour disponible|gestionnaire de paquets|status client error \((403|429)" app.log && break; sleep 1; done
         grep -E "est à jour|Mise à jour disponible|gestionnaire de paquets|status client error \((403|429)" app.log | head -1 || { echo "✗ the update check failed"; grep -i "mise à jour" app.log; exit 1; }
         # Télécommande (raccourcis, widget), absente des versions d'avant 2026.12.
-        if $APP --help 2>&1 | grep -q -- --call; then
-          test "$($APP --call status)" = '{"channel":null}' || { echo "✗ --call status got no answer"; exit 1; }
+        help=$(bash -c "$APP --help" 2>&1 || true)
+        if [[ "$help" == *--call* ]]; then
+          state=$(bash -c "$APP --call status" 2>&1 || true)
+          [ "$state" = '{"channel":null}' ] || { echo "✗ --call status: $state"; exit 1; }
+          echo "✓ call remote answers"
+        elif [ "$NEEDS_REMOTE" = "true" ]; then
+          echo "✗ no --call option: $help"; exit 1
         fi
 
     - name: Update itself

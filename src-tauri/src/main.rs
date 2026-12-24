@@ -202,6 +202,7 @@ fn main() {
     return;
   }
   glass::ensure_theme();
+  release::forget_rollback();
 
   // Also init logging
   logger::init(true);

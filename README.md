@@ -139,7 +139,7 @@ warning (macOS; `install.sh` removes the download quarantine for you).
 - **Saved themes**: keep several looks and switch in one click. On Omarchy, the app can follow the desktop's wallpaper and
   accent colour live.
 - **Updates in one click**: the app says when a new version is out, downloads it, checks its SHA-256, installs it and
-  reopens. **And back**: the same page puts the previous version back. With the `.deb`, it opens the release page instead;
+  reopens. **And back**: the same page puts the previous version back (Linux without the AUR or the `.deb`, macOS). With the `.deb`, it opens the release page instead;
   the AUR package is updated by your AUR helper.
 - Its own logo (`assets/logo/dionysos.svg`), a bunch of glass grapes; `scripts/gen-icons.sh` makes
   every icon from it (app, window, tray, "unread" dot).
@@ -182,7 +182,8 @@ bash install.sh --from-source   # Linux: builds from a clone (Rust 1.96+, Node +
 
 - **Look**: Discord settings → **Dionysos Glass**. The settings are kept in `glass.json` in the app's folder
   (`~/.config/dionysos-glass` on Linux), next to your picture.
-- **Shortcuts for calls** (Linux, macOS): bind `dionysos-glass --call <action>` in your desktop. With Hyprland:
+- **Shortcuts for calls**: bind `dionysos-glass --call <action>` in your desktop (on macOS, the command is
+  `~/Applications/Dionysos\ Glass.app/Contents/MacOS/dionysos-glass`). With Hyprland:
 
   ```
   bind = SUPER, F9, exec, dionysos-glass --call toggle-mute

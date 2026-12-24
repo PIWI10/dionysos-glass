@@ -7,7 +7,7 @@ Discord in a Rust window with your own Vencord and a frosted glass theme. Fork o
 - **Omarchy bar widget**: current voice channel, microphone and headset.
 - **Saved themes**, switched in one click; on Omarchy, the app can follow the desktop's wallpaper and accent colour live.
 - **Detached windows** (call, stream) now open on Linux.
-- **Go back to the previous version** in one click, from the settings page. macOS now updates in one click too.
+- **Go back to the previous version** in one click, from the settings page (Linux, macOS). macOS now updates in one click too.
 - Streams start in 1080p at 60 FPS instead of "Source, 120 FPS", and the app says when another one is using your camera.
 - Versions are now numbered by date (2026.12.0). The base is still Dorion 7.1.0.
 

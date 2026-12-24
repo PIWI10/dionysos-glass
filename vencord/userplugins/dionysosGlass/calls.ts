@@ -22,9 +22,7 @@ const ACTIONS: Record<string, () => void> = {
     "unmute": () => { if (MediaEngineStore.isSelfMute()) VoiceActions.toggleSelfMute(); },
     "toggle-deafen": () => VoiceActions.toggleSelfDeaf(),
     "toggle-camera": () => {
-        if (SelectedChannelStore.getVoiceChannelId()) {
-            FluxDispatcher.dispatch({ type: "MEDIA_ENGINE_SET_VIDEO_ENABLED", enabled: !MediaEngineStore.isVideoEnabled() });
-        }
+        if (SelectedChannelStore.getVoiceChannelId()) VoiceActions.setVideoEnabled(!MediaEngineStore.isVideoEnabled());
     },
     "leave": () => ChannelActions.selectVoiceChannel(null),
 };

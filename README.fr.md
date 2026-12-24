@@ -106,7 +106,7 @@ Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (
 - **Thèmes enregistrés** : garde plusieurs ambiances et passe de l'une à l'autre en un clic. Sous Omarchy, l'appli peut
   suivre en direct le fond d'écran et la couleur du bureau.
 - **Mises à jour en un clic** : l'appli signale une nouvelle version, la télécharge, contrôle son SHA-256, l'installe
-  et se relance. **Et retour** : la même page remet la version précédente. Avec le `.deb`, elle ouvre la page de la
+  et se relance. **Et retour** : la même page remet la version précédente (Linux hors AUR et `.deb`, macOS). Avec le `.deb`, elle ouvre la page de la
   version ; le paquet AUR se met à jour avec ton assistant AUR.
 - Logo maison (`assets/logo/dionysos.svg`) : grappe de raisin en verre ; icônes générées par
   `scripts/gen-icons.sh` (appli, fenêtre, barre système, pastille « non lu »).
@@ -149,7 +149,8 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 
 - **Apparence** : réglages Discord → **Dionysos Glass**. Tout est gardé dans `glass.json`, dans le dossier de l'appli
   (`~/.config/dionysos-glass` sous Linux), à côté de ton image.
-- **Raccourcis d'appel** (Linux, macOS) : lie `dionysos-glass --call <action>` dans ton bureau. Avec Hyprland :
+- **Raccourcis d'appel** : lie `dionysos-glass --call <action>` dans ton bureau (sous macOS, la commande est
+  `~/Applications/Dionysos\ Glass.app/Contents/MacOS/dionysos-glass`). Avec Hyprland :
 
   ```
   bind = SUPER, F9, exec, dionysos-glass --call toggle-mute
