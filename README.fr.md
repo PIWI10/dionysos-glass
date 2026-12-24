@@ -48,6 +48,7 @@ figée, et il coupe le bac à sable de Chromium. Dionysos Glass corrige ça :
 | Bac à sable Chromium | coupé (`--no-sandbox`) | **actif pour les pages** (espaces de noms + seccomp, `chrome://sandbox` : « adequately sandboxed ») |
 | Réseau WebRTC (Linux) | toutes les interfaces : avec Tailscale, l'appel reste sur « Connexion du protocole DTLS » | **route par défaut seulement**, posée en préférence du profil CEF (CEF ignore l'option de ligne de commande) |
 | Mises à jour | signale les nouvelles versions de Dorion (installation auto en option) | signalées dans l'appli, **installées en un clic** après contrôle SHA-256 ; rien ne s'installe tout seul |
+| Son du PC dans un partage d'écran (Linux) | toute la sortie, appel compris : ceux qui regardent s'entendent | **toutes les applis sauf Discord** |
 | Thème | aucun | thème glass actif par défaut, **page de réglages** (image, transparence, flou, couleur d'accent) |
 | Dossiers | `~/.config/dorion`… | dossiers `dionysos-glass` (cohabite avec Dorion/Vesktop) |
 | Installation | paquets, ou compilation | **une commande** (précompilé), ou compilation |
@@ -61,7 +62,7 @@ Sous Windows et macOS, l'appli utilise le moteur web du système (WebView2, WebK
 |---|---|---|---|
 | Linux x86_64 | CEF (Chromium 158), embarqué | `install.sh`, `.deb`, AUR | utilisé par l'auteur (Arch) ; **testé** sur Ubuntu 22.04 et 24.04 neufs |
 | Windows 10/11 x64 | WebView2 (Edge) | installeur NSIS, `install.ps1` | **testé** sur un Windows neuf (Server 2025), vrai appel sous Windows 11 |
-| macOS (Apple Silicon) | WebKit du système | `.dmg`, installé par `install.sh` | **testé** sur un vrai Mac (M6, macOS 27.3) ; les mises à jour ouvrent la page de la version |
+| macOS (Apple Silicon) | WebKit du système | `.dmg`, installé par `install.sh` | **testé** sur un vrai Mac (M6, macOS 27.3) , mise à jour en un clic comprise |
 
 Tests : [le smoke test](.github/workflows/smoke-test.yml) installe la dernière version avec les commandes
 ci-dessous sur des machines GitHub neuves, la lance et la vérifie : page Discord, Shelter, Vencord, thème, réseau
@@ -85,6 +86,14 @@ Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (
 - **Vencord intégré** : un Vencord épinglé, 181 plugins + les tiens (`vencord/userplugins/`), compilé
   dans l'appli. Au premier lancement, tes réglages de plugins sont repris de **Vesktop** ou de
   **Vencord Desktop** si tu en as un, sur tous les systèmes.
+- **Partage d'écran avec le son du PC** (Linux) : jeux, musique et vidéos s'entendent, pas les voix de l'appel, donc
+  personne ne s'entend en écho. Il faut PipeWire et ses outils (`pw-loopback`, `pw-dump`, `pw-link`), présents sur les
+  bureaux actuels ; sans eux, le partage marche, muet. Qualité par défaut : 1080p à 60 images/s si la tienne était
+  « Source » ou 120.
+- **Raccourcis qui marchent en jeu** : `dionysos-glass --call toggle-mute` (et `mute`, `unmute`, `toggle-deafen`,
+  `toggle-camera`, `leave`) agit aussitôt sur l'appli ouverte. À lier dans ton bureau, voir [Utilisation](#utilisation).
+- **Widget de barre [Omarchy](https://omarchy.org)** : le salon vocal en cours, ton micro et ton casque, à un clic.
+- **Fenêtres détachées** (appel, stream) sous Linux aussi, aux couleurs du thème.
 - Fonctions de Dorion conservées : réglages, barre de titre, push-to-talk global, icône de tâches,
   notifications, Rich Presence (rsRPC), profils multiples, thèmes et plugins Dorion.
 - Thème **Dionysos Glass** : ton image de fond nette au centre, colonnes en **verre dépoli** (copie
@@ -93,10 +102,12 @@ Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (
   violet nuit.
 - **Page de réglages** (réglages Discord → Dionysos Glass, en français ou en anglais) : image, voile, teinte des
   colonnes, flou et couleur d'accent, appliqués aussitôt. L'accent vient de l'image, du thème
-  [Omarchy](https://omarchy.org) en cours, ou de toi ; le texte des boutons reste lisible (contraste d'au moins 4,5).
+  Omarchy en cours, ou de toi ; le texte des boutons reste lisible (contraste d'au moins 4,5).
+- **Thèmes enregistrés** : garde plusieurs ambiances et passe de l'une à l'autre en un clic. Sous Omarchy, l'appli peut
+  suivre en direct le fond d'écran et la couleur du bureau.
 - **Mises à jour en un clic** : l'appli signale une nouvelle version, la télécharge, contrôle son SHA-256, l'installe
-  et se relance. Sous macOS et avec le `.deb`, elle ouvre la page de la version ; le paquet AUR se met à jour avec
-  ton assistant AUR.
+  et se relance. **Et retour** : la même page remet la version précédente. Avec le `.deb`, elle ouvre la page de la
+  version ; le paquet AUR se met à jour avec ton assistant AUR.
 - Logo maison (`assets/logo/dionysos.svg`) : grappe de raisin en verre ; icônes générées par
   `scripts/gen-icons.sh` (appli, fenêtre, barre système, pastille « non lu »).
 
@@ -138,6 +149,23 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 
 - **Apparence** : réglages Discord → **Dionysos Glass**. Tout est gardé dans `glass.json`, dans le dossier de l'appli
   (`~/.config/dionysos-glass` sous Linux), à côté de ton image.
+- **Raccourcis d'appel** (Linux, macOS) : lie `dionysos-glass --call <action>` dans ton bureau. Avec Hyprland :
+
+  ```
+  bind = SUPER, F9, exec, dionysos-glass --call toggle-mute
+  # maintenir pour parler : le micro n'est ouvert que touche enfoncée
+  bind = , mouse:276, exec, dionysos-glass --call unmute
+  bindr = , mouse:276, exec, dionysos-glass --call mute
+  ```
+
+  Pour ta barre ou un script : `--call status` affiche l'appel en une ligne de JSON, `--call follow` une ligne à chaque changement.
+- **Widget Omarchy** (clic : la carte de l'appel ; clic droit : couper le micro ; clic du milieu : couper le son) :
+
+  ```bash
+  git clone --depth 1 https://github.com/PIWI10/dionysos-glass /tmp/dionysos-glass
+  cp -r /tmp/dionysos-glass/packaging/omarchy-widget ~/.config/omarchy/plugins/piwi.dionysos-glass
+  omarchy-shell shell rescanPlugins; omarchy bar put piwi.dionysos-glass --section right
+  ```
 - **En ligne de commande** (scripts, changement de thème) : `dionysos-glass --wallpaper <image>`, puis Ctrl+R dans
   l'appli ; `--wallpaper none` revient au dégradé.
 - **Ajouter un plugin Vencord** (clone, git, Node et pnpm) : créer `vencord/userplugins/<nom>/index.ts`,
@@ -150,7 +178,7 @@ bash install.sh --from-source   # Linux : compile depuis un clone (Rust 1.96+, N
 - **Dépannage** (Linux) :
   - `dionysos-glass --safemode` : démarre sans mods, ni thème, ni plugins ;
   - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` : coupe le bac à sable de Chromium ;
-  - `DORION_DEBUG_PORT=9334 dionysos-glass` : outils de dev Chromium (CDP) ;
+  - `DORION_DEBUG_PORT=9334 dionysos-glass` : outils de dev Chromium (CDP) : tout programme du PC peut alors piloter ta session, ferme l'appli ensuite ;
   - `DORION_EXTRA_CEF_ARGS="nom=valeur;…"` : options Chromium en plus.
 
 ## Mettre à jour
@@ -175,8 +203,10 @@ src-tauri/                      Rust (Tauri 2 + tauri-runtime-cef), code de Dori
   src/injection/client_mod.rs   Shelter, plugins et Vencord embarqués ; reprise réglages [modifié]
   src/glass.rs                  thème glass : réglages, image, couleur d'accent          [nouveau]
   src/main.rs                   options CEF : bac à sable                                [modifié]
+  src/share_audio.rs            son du PC dans le partage d'écran, sans l'appel (PipeWire) [nouveau]
+  src/remote.rs                 `--call` : raccourcis et widget, par une prise locale    [nouveau]
   src/webrtc_policy.rs          WebRTC limité à la route par défaut (profil CEF)         [nouveau]
-  src/release.rs                recherche de mise à jour, SHA-256, installation, relance [modifié]
+  src/release.rs                mises à jour et retour en arrière, SHA-256, relance      [modifié]
   src/util/paths.rs             APP_DIR = dionysos-glass                                 [modifié]
   src/config.rs                 Vencord + thème glass par défaut                         [modifié]
 pins.env                        versions figées de Shelter, Vencord et Chromium
@@ -187,8 +217,8 @@ scripts/gen-vendored-shelter.py     vérifie les sha256, génère l'intercepteur
 scripts/fetch-shelter.py        Shelter épinglé, sha256 vérifié (Python, tout système)
 scripts/dionysos-build.sh       Shelter → plugins → Vencord → binaire → CEF (compilation)
 vencord/build.sh                Vencord épinglé + userplugins → embarqué (--install : ton build)
-vencord/userplugins/            tes plugins Vencord ; dionysosGlass est la page de réglages
-packaging/                      .deb (make-deb.sh, AppArmor) et AUR (PKGBUILD)
+vencord/userplugins/            tes plugins Vencord ; dionysosGlass : page de réglages, appels, fenêtres détachées
+packaging/                      .deb (make-deb.sh, AppArmor), AUR (PKGBUILD) et widget Omarchy
 VERSION                         version comparée à la dernière publiée
 scripts/bump-pins.py            derniers Vencord, Shelter et Chromium dans pins.env
 themes/dionysos-glass.css       thème glass (source)
@@ -223,8 +253,11 @@ L'appli demande elle-même à GitHub le numéro de la dernière version, et ne t
   premier : caméra et partage d'écran n'arrivaient chez personne. Dionysos Glass retire H264 des codecs
   annoncés au serveur vocal quand le moteur ne l'encode pas : le serveur prend VP8. Corrigé en 7.1.0-r3 ;
   confirmé en vrai appel (caméra et partage d'écran, Tailscale allumé). Deux applis ne peuvent pas utiliser la même
-  webcam en même temps : si la tienne charge sans fin, ferme l'autre. VP8 est encodé par le processeur : préfère un
-  stream en 1080p à 30 ou 60 FPS plutôt que « Source, 120 FPS ».
+  webcam en même temps : l'appli le dit quand la tienne est prise. VP8 est encodé par le processeur : le 1080p à
+  60 images/s prend environ deux cœurs. La carte graphique ne sert pas : ce moteur ne la propose que pour l'AV1, sur
+  certaines cartes.
+- **Son du PC** : toutes les applis à la fois, on ne peut pas encore en choisir une seule ; un autre Discord ouvert à
+  côté s'entend aussi.
 - Fenêtre en XWayland, où les touches mortes marchent (`ê ô ë`, vérifié sous X11). Bug Dorion ouvert à leur sujet
   sous Wayland natif (#542).
 - **Non encore vérifié** : le micro, la caméra et le partage d'écran depuis un Mac (un vrai appel y a été reçu, son et

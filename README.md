@@ -83,6 +83,7 @@ Chromium's sandbox off. Dionysos Glass fixes that:
 | Chromium sandbox | off (`--no-sandbox`) | **on for web pages** (namespaces + seccomp, `chrome://sandbox`: "adequately sandboxed") |
 | WebRTC network (Linux) | all interfaces: a Tailscale interface blocks calls on « DTLS connecting » | **default-route interfaces only**, written as a CEF profile preference (CEF ignores the command-line switch) |
 | Updates | notifies about new Dorion releases (optional auto-install) | notice in the app, **installed in one click** after a SHA-256 check; nothing is installed on its own |
+| PC sound in a screen share (Linux) | the whole output, call included: viewers hear themselves | **every app except Discord** |
 | Theme | none | glass theme on by default, **settings page** (picture, transparency, blur, accent colour) |
 | Folders | `~/.config/dorion`… | `dionysos-glass` folders (lives next to Dorion and Vesktop) |
 | Install | packages, or build from source | **one command** (prebuilt), or build from source |
@@ -96,7 +97,7 @@ On Windows and macOS the app uses the system webview (WebView2, WebKit), as Dori
 |---|---|---|---|
 | Linux x86_64 | CEF (Chromium 158), bundled | `install.sh`, `.deb`, AUR | used by the author (Arch); **tested** on fresh Ubuntu 22.04 and 24.04 |
 | Windows 10/11 x64 | WebView2 (Edge) | NSIS installer, `install.ps1` | **tested** on a fresh Windows (Server 2025), real call on Windows 11 |
-| macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | **tested** on a real Mac (M6, macOS 27.3); updates open the release page |
+| macOS (Apple Silicon) | system WebKit | `.dmg`, installed by `install.sh` | **tested** on a real Mac (M6, macOS 27.3), one-click update included |
 
 Tests: [the smoke test](.github/workflows/smoke-test.yml) installs the latest release with the commands
 below on fresh GitHub machines, starts it and checks it: Discord page, Shelter, Vencord, theme, network used by
@@ -119,6 +120,13 @@ warning (macOS; `install.sh` removes the download quarantine for you).
 - **Vencord built in**: a pinned Vencord with 181 plugins plus yours (`vencord/userplugins/`), compiled
   into the app. On first launch your Vencord plugin settings are picked up from **Vesktop** or
   **Vencord Desktop** if you have one of them, on any system.
+- **Share your screen with the PC's sound** (Linux): games, music and videos are heard, the voices of the call are not,
+  so nobody hears themselves. It needs PipeWire and its tools (`pw-loopback`, `pw-dump`, `pw-link`), present on current
+  desktops; without them the share works, silently. Default quality: 1080p at 60 FPS if yours was "Source" or 120 FPS.
+- **Shortcuts that work in a game**: `dionysos-glass --call toggle-mute` (and `mute`, `unmute`, `toggle-deafen`,
+  `toggle-camera`, `leave`) acts on the running app at once. Bind it in your desktop; see [Usage](#usage).
+- **[Omarchy](https://omarchy.org) bar widget**: the current voice channel, your microphone and headset, one click away.
+- **Detached windows** (call, stream) on Linux too, with the theme.
 - Dorion's features are kept: settings, title bar, global push-to-talk, tray icon, notifications,
   Rich Presence (rsRPC), multiple profiles, Dorion themes and plugins.
 - **Dionysos Glass** theme: your background picture, sharp in the middle; **frosted glass** columns (a
@@ -127,9 +135,12 @@ warning (macOS; `install.sh` removes the download quarantine for you).
   violet night gradient.
 - **Settings page** (Discord settings → Dionysos Glass, in English or French): picture, veil, column tint, blur
   and accent colour, applied at once. The accent comes from the picture, from the current
-  [Omarchy](https://omarchy.org) theme, or from you; button text always stays readable (contrast of 4.5 or more).
+  Omarchy theme, or from you; button text always stays readable (contrast of 4.5 or more).
+- **Saved themes**: keep several looks and switch in one click. On Omarchy, the app can follow the desktop's wallpaper and
+  accent colour live.
 - **Updates in one click**: the app says when a new version is out, downloads it, checks its SHA-256, installs it and
-  reopens. On macOS and with the `.deb`, it opens the release page instead; the AUR package is updated by your AUR helper.
+  reopens. **And back**: the same page puts the previous version back. With the `.deb`, it opens the release page instead;
+  the AUR package is updated by your AUR helper.
 - Its own logo (`assets/logo/dionysos.svg`), a bunch of glass grapes; `scripts/gen-icons.sh` makes
   every icon from it (app, window, tray, "unread" dot).
 
@@ -171,6 +182,23 @@ bash install.sh --from-source   # Linux: builds from a clone (Rust 1.96+, Node +
 
 - **Look**: Discord settings → **Dionysos Glass**. The settings are kept in `glass.json` in the app's folder
   (`~/.config/dionysos-glass` on Linux), next to your picture.
+- **Shortcuts for calls** (Linux, macOS): bind `dionysos-glass --call <action>` in your desktop. With Hyprland:
+
+  ```
+  bind = SUPER, F9, exec, dionysos-glass --call toggle-mute
+  # hold to talk: open the microphone while the key is down
+  bind = , mouse:276, exec, dionysos-glass --call unmute
+  bindr = , mouse:276, exec, dionysos-glass --call mute
+  ```
+
+  For your own bar or script: `--call status` prints the call as one line of JSON, `--call follow` prints a line at each change.
+- **Omarchy widget** (left click: the call's card; right click: mute; middle click: deafen):
+
+  ```bash
+  git clone --depth 1 https://github.com/PIWI10/dionysos-glass /tmp/dionysos-glass
+  cp -r /tmp/dionysos-glass/packaging/omarchy-widget ~/.config/omarchy/plugins/piwi.dionysos-glass
+  omarchy-shell shell rescanPlugins; omarchy bar put piwi.dionysos-glass --section right
+  ```
 - **From a terminal** (scripts, theme switchers): `dionysos-glass --wallpaper <picture>`, then Ctrl+R in the app;
   `--wallpaper none` goes back to the gradient.
 - **Add a Vencord plugin** (needs a clone, git, Node and pnpm): create `vencord/userplugins/<name>/index.ts`,
@@ -183,7 +211,7 @@ bash install.sh --from-source   # Linux: builds from a clone (Rust 1.96+, Node +
 - **Troubleshooting** (Linux):
   - `dionysos-glass --safemode` starts without the mods, the theme and the plugins;
   - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` turns Chromium's sandbox off;
-  - `DORION_DEBUG_PORT=9334 dionysos-glass` opens Chromium's dev tools port (CDP);
+  - `DORION_DEBUG_PORT=9334 dionysos-glass` opens Chromium's dev tools port (CDP): any program on the computer can then drive your session, so close the app when done;
   - `DORION_EXTRA_CEF_ARGS="name=value;…"` adds Chromium switches.
 
 ## Updating
@@ -206,8 +234,10 @@ src-tauri/                      Rust (Tauri 2 + tauri-runtime-cef), Dorion's cod
   src/injection/client_mod.rs   embedded Shelter, plugins and Vencord; settings import  [changed]
   src/glass.rs                  glass theme: settings, picture, accent colour           [new]
   src/main.rs                   CEF switches: sandbox                                   [changed]
+  src/share_audio.rs            PC sound in screen sharing, without the call (PipeWire) [new]
+  src/remote.rs                 `--call`: shortcuts and widget, through a local socket  [new]
   src/webrtc_policy.rs          WebRTC limited to the default route (CEF profile pref)  [new]
-  src/release.rs                update check, SHA-256, install and restart              [changed]
+  src/release.rs                updates and rollback, SHA-256, install and restart      [changed]
   src/util/paths.rs             APP_DIR = dionysos-glass                                [changed]
   src/config.rs                 Vencord + glass theme by default                        [changed]
 pins.env                        pinned versions of Shelter, Vencord and Chromium
@@ -218,8 +248,8 @@ scripts/gen-vendored-shelter.py     checks the sha256, generates the embedded fe
 scripts/fetch-shelter.py        pinned Shelter, sha256 checked (Python, any system)
 scripts/dionysos-build.sh       Shelter → plugins → Vencord → binary → CEF (build from source)
 vencord/build.sh                pinned Vencord + userplugins → embedded (--install: your own build)
-vencord/userplugins/            your Vencord plugins; dionysosGlass is the settings page
-packaging/                      .deb (make-deb.sh, AppArmor) and AUR (PKGBUILD)
+vencord/userplugins/            your Vencord plugins; dionysosGlass: settings page, calls, detached windows
+packaging/                      .deb (make-deb.sh, AppArmor), AUR (PKGBUILD) and the Omarchy widget
 VERSION                         version compared with the latest release
 scripts/bump-pins.py            latest Vencord, Shelter and Chromium into pins.env
 themes/dionysos-glass.css       glass theme (source)
@@ -252,8 +282,9 @@ the number of the latest version, and downloads nothing until you click.
 - **Video on Linux**: Linux CEF cannot encode H264 while Discord's web client offers H264 first, so camera
   and screen share reached nobody. Dionysos Glass removes H264 from the codecs offered to the voice server
   when the engine cannot encode it: the server picks VP8. Confirmed on a real call (camera and screen share, Tailscale on).
-  Two apps cannot use the same webcam at once: if yours keeps loading, close the other one. VP8 is encoded by the processor:
-  stream in 1080p at 30 or 60 FPS rather than "Source, 120 FPS".
+  Two apps cannot use the same webcam at once: the app says so when yours is taken. VP8 is encoded by the processor:
+  1080p at 60 FPS takes about two cores. The graphics card is not used: this engine only offers it for AV1, on some cards.
+- **PC sound** takes every app: a single app cannot be picked yet, and another Discord open next to this one is heard too.
 - The window runs under XWayland, where dead keys work (`ê ô ë`, checked on X11). Dorion has an open bug about them
   on native Wayland (#542).
 - **Not checked yet**: microphone, camera and screen sharing from a Mac (a real call was received there, sound and

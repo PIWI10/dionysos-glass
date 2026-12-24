@@ -2,12 +2,14 @@ Discord in a Rust window with your own Vencord and a frosted glass theme. Fork o
 
 ## New in this version
 
-- **Updates reopen the app** (Linux): with a well-filled profile, the previous version could still be closing when the new
-  one started, and the app did not come back. The new version now waits for it. The update itself was always installed:
-  if this happens to you while leaving 7.1.0-r7 or older, just open the app again.
-- The update notice speaks of Dionysos Glass, in French or English.
-- Windows: installer also in French, temporary files of past updates removed. Checked on Windows 11 with the antivirus on:
-  one-line install, installer opened by hand and self-update raise no alert. Calls confirmed, camera and screen sharing included.
+- **PC sound in screen sharing** (Linux), without the voices of the call: your viewers hear the game, not themselves.
+- **Shortcuts that work in a game**: `dionysos-glass --call toggle-mute`, `toggle-deafen`, `leave`… to bind in your desktop.
+- **Omarchy bar widget**: current voice channel, microphone and headset.
+- **Saved themes**, switched in one click; on Omarchy, the app can follow the desktop's wallpaper and accent colour live.
+- **Detached windows** (call, stream) now open on Linux.
+- **Go back to the previous version** in one click, from the settings page. macOS now updates in one click too.
+- Streams start in 1080p at 60 FPS instead of "Source, 120 FPS", and the app says when another one is using your camera.
+- Versions are now numbered by date (2026.12.0). The base is still Dorion 7.1.0.
 
 ## Install
 
