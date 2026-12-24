@@ -58,6 +58,10 @@ runs:
         # GitHub (quota partagé des machines de CI) prouve quand même que la connexion chiffrée marche.
         for _ in $(seq 20); do grep -qE "est à jour|Mise à jour disponible|gestionnaire de paquets|status client error \((403|429)" app.log && break; sleep 1; done
         grep -E "est à jour|Mise à jour disponible|gestionnaire de paquets|status client error \((403|429)" app.log | head -1 || { echo "✗ the update check failed"; grep -i "mise à jour" app.log; exit 1; }
+        # Télécommande (raccourcis, widget), absente des versions d'avant 2026.12.
+        if $APP --help 2>&1 | grep -q -- --call; then
+          test "$($APP --call status)" = '{"channel":null}' || { echo "✗ --call status got no answer"; exit 1; }
+        fi
 
     - name: Update itself
       if: inputs.package != ''

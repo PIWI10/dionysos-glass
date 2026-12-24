@@ -18,7 +18,7 @@ createServer((req, res) => {
   console.log(new Date().toISOString(), req.url, downloaded ? "(after the download)" : "");
   if (req.url === "/latest") {
     const assets = [name, "SHA256SUMS"].map((n) => ({ name: n, browser_download_url: `${base}/${n}` }));
-    res.end(JSON.stringify({ tag_name: downloaded ? "glass-0.0.1" : "glass-99.0.0", assets }));
+    res.end(JSON.stringify({ tag_name: downloaded ? "glass-0.0.1" : "glass-9999.0.0", assets }));
     if (downloaded) {
       console.log("✓ updated and restarted");
       res.on("finish", () => process.exit(0));

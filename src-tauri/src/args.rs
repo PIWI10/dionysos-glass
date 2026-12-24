@@ -69,7 +69,9 @@ fn is_cef_passthrough(arg: &str) -> bool {
 static PARSED_ARGS: LazyLock<Args> = LazyLock::new(Args::parse);
 
 pub fn is_help() -> bool {
-  // Parsing will automatically print help information
+  if PARSED_ARGS.help {
+    println!("Usage: dionysos-glass [OPTIONS]\n\n{}", Args::usage());
+  }
   PARSED_ARGS.help
 }
 
