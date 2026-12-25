@@ -17,17 +17,9 @@ const KEY = "dionysos_glass";
 
 /**
  * Un seul endroit pour l'apparence : notre page passe en tête de la section Vencord et la page « Themes » de Vencord
- * quitte le menu ; elle s'ouvre depuis la nôtre (thèmes de la communauté). Celle de Dorion, qui choisit des fichiers
- * CSS, porte ce nom-là.
+ * quitte le menu ; elle s'ouvre depuis la nôtre (thèmes de la communauté).
  */
 function onePlaceForThemes() {
-    const shelterSettings = (window as any).shelter?.settings;
-    const register = shelterSettings?.registerSection;
-    if (register) {
-        shelterSettings.registerSection = (type: string, id?: string, name?: string, ...rest: unknown[]) =>
-            register(type, id, id?.endsWith("-themes") ? navigator.language.startsWith("fr") ? "Fichiers CSS" : "CSS files" : name, ...rest);
-    }
-
     const buildLayout = SettingsPlugin.buildLayout as (builder: any) => any[];
     (SettingsPlugin as any).buildLayout = function (builder: any) {
         const layout = buildLayout.call(this, builder);
