@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dionysos Glass: Discord, behind glass</title>
+<meta name="description" content="An open source Discord client for Linux, Windows and macOS: frosted glass that takes the colour of your picture, Vencord built in, and screen sharing with the PC's sound on Linux.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'">
+<meta property="og:title" content="Dionysos Glass: Discord, behind glass">
+<meta property="og:description" content="An open source Discord client for Linux, Windows and macOS: frosted glass that takes the colour of your picture, Vencord built in, and screen sharing with the PC's sound on Linux.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piwi10.github.io/dionysos-glass/">
+<meta property="og:image" content="https://piwi10.github.io/dionysos-glass/site/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1540">
+<link rel="canonical" href="https://piwi10.github.io/dionysos-glass/">
+<link rel="alternate" hreflang="en" href="https://piwi10.github.io/dionysos-glass/">
+<link rel="alternate" hreflang="fr" href="https://piwi10.github.io/dionysos-glass/fr/">
+<link rel="icon" href="site/logo.svg" type="image/svg+xml">
+<link rel="preload" href="site/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/nuit.webp" as="image">
+<link rel="stylesheet" href="site/page.css">
+<script src="site/page.js" defer></script>
+</head>
+<body data-root="" data-copied="Copied" data-bad="This file could not be read as a picture. Try a JPEG, PNG or WebP.">
+<a class="skip" href="#content">Skip to content</a>
+<div class="wall" aria-hidden="true"></div>
+
+<header class="rail">
+  <a class="brand" href="#top"><img src="site/logo.svg" width="44" height="44" alt=""><span>Dionysos <br>Glass</span></a>
+  <nav aria-label="On this page">
+    <a href="#look">Your picture</a>
+    <a href="#sharing">Screen sharing</a>
+    <a href="#keys">Shortcuts</a>
+    <a href="#trust">What it runs</a>
+    <a href="#before">Before you install</a>
+  </nav>
+  <div class="rail-foot">
+    <a href="https://github.com/PIWI10/dionysos-glass">Code on GitHub</a>
+    <a href="fr/" hreflang="fr" lang="fr">Français</a>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero" id="top">
+    <h1>Discord, behind glass</h1>
+    <p class="lead">Your picture stays sharp in the middle, the columns around it turn to frosted glass. Voice, video and screen sharing work, and Vencord is already inside.</p>
+    <div class="install" id="install">
+      <div class="systems" role="tablist" aria-label="Your system">
+        <button role="tab" id="t-linux" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash" data-note="Downloads the latest release, checks it and installs it for your user only.">Linux</button>
+        <button role="tab" id="t-arch" aria-controls="cmd" data-cmd="yay -S dionysos-glass-bin" data-note="From the AUR. Your AUR helper takes care of updates.">Arch, Omarchy</button>
+        <button role="tab" id="t-deb" aria-controls="cmd" data-cmd="curl -fLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb &amp;&amp; sudo apt install ./dionysos-glass-amd64.deb" data-note="A system package. Preferred on Ubuntu 23.10 and newer.">Ubuntu, Debian, Mint</button>
+        <button role="tab" id="t-windows" aria-controls="cmd" data-cmd="irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex" data-note="In a PowerShell window, on Windows 10 or 11.">Windows</button>
+        <button role="tab" id="t-mac" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash" data-note="For Macs with Apple Silicon.">macOS</button>
+      </div>
+      <div class="command" id="cmd" role="tabpanel" aria-labelledby="t-linux">
+        <code>curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash</code>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p class="note" aria-live="polite">Downloads the latest release, checks it and installs it for your user only.</p>
+      <p class="note"><a href="https://github.com/PIWI10/dionysos-glass/releases/latest">Or download the file for your system</a></p>
+    </div>
+  </section>
+
+  <div class="sheet">
+  <section id="look">
+    <h2>It takes the colour of your picture</h2>
+    <p>This page works like the app. Pick a picture: the glass, the buttons and the links follow.</p>
+    <div class="pictures" role="group" aria-label="Background picture">
+      <button type="button" class="pic" data-pic="nuit" aria-pressed="true"><img src="site/nuit-mini.webp" width="80" height="80" alt=""><span>Night</span></button>
+      <button type="button" class="pic" data-pic="vin" aria-pressed="false"><img src="site/vin-mini.webp" width="80" height="80" alt=""><span>Wine</span></button>
+      <button type="button" class="pic" data-pic="verger" aria-pressed="false"><img src="site/verger-mini.webp" width="80" height="80" alt=""><span>Orchard</span></button>
+      <button type="button" class="pic own" id="own"><span>Use your own</span></button>
+      <input type="file" accept="image/*" id="file" hidden>
+    </div>
+    <p class="note" id="own-note" aria-live="polite">Your picture stays in this browser. Nothing is uploaded.</p>
+
+    <figure class="app">
+      <div class="window" aria-hidden="true">
+        <div class="col servers"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="col channels">
+          <b>Vineyard</b>
+          <span># welcome</span><span class="on"># harvest</span><span># pictures</span>
+          <em>Voice</em>
+          <span>Cellar</span>
+          <span class="who"><i style="--h:18"></i>Ariane</span><span class="who"><i style="--h:150"></i>Silène</span>
+        </div>
+        <div class="talk">
+          <p><i style="--h:18"></i><span><b>Ariane</b>New wallpaper, and the whole window changed with it.</span></p>
+          <p><i style="--h:150"></i><span><b>Silène</b>Even the send button. How long did that take you?</span></p>
+          <p><i style="--h:285"></i><span><b>Icare</b>One click. I saved the old look next to it.</span></p>
+          <div class="type"><span>Message #harvest</span><u>Send</u></div>
+        </div>
+      </div>
+      <figcaption>A miniature of the window, drawn by this page.</figcaption>
+    </figure>
+  </section>
+
+  <section id="sharing">
+    <h2>Your viewers hear the game, not themselves</h2>
+    <p>On Linux, a browser that shares the PC's sound also sends back the voices of the call: everyone hears their own echo. Dionysos Glass mixes every app except Discord and sends only that.</p>
+    <div class="routes">
+      <ul><li>Game</li><li>Music</li><li>Video</li></ul>
+      <p class="to viewers">goes to your viewers</p>
+      <ul class="kept"><li>Voices of the call</li></ul>
+      <p class="to you">stays in your headset</p>
+    </div>
+    <p>It uses PipeWire, already there on current desktops. Streams go up to 1080p at 60 frames per second and beyond.</p>
+  </section>
+
+  <section id="keys">
+    <h2>Mute without leaving the game</h2>
+    <p>Any key your desktop can bind can drive the call: mute, deafen, camera, leave. With Hyprland:</p>
+    <pre><code>bind  = SUPER, F9, exec, dionysos-glass --call toggle-mute
+
+# hold to talk
+bind  = , mouse:276, exec, dionysos-glass --call unmute
+bindr = , mouse:276, exec, dionysos-glass --call mute</code></pre>
+    <p>On <a href="https://omarchy.org">Omarchy</a>, a <a href="https://github.com/PIWI10/dionysos-glass#usage">bar widget</a> shows the current channel, your microphone and your headset, and the theme can follow your wallpaper live.</p>
+  </section>
+
+  <section id="trust">
+    <h2>Nothing is fetched and run behind your back</h2>
+    <p>Dionysos Glass is a fork of <a href="https://github.com/SpikeHD/Dorion">Dorion</a>, which downloads its mods at each launch. Here they are part of the build.</p>
+    <dl>
+      <div><dt>Pinned mods</dt><dd>Vencord, Shelter and their plugins are fixed to known versions, checked when the app is built.</dd></div>
+      <div><dt>Sandbox on</dt><dd>On Linux, web pages run inside Chromium's sandbox, which Dorion turns off.</dd></div>
+      <div><dt>Your network stays yours</dt><dd>The app refuses to fetch your router's page, or the unsecured services of your computer and network, for a script in the page.</dd></div>
+      <div><dt>Updates you choose</dt><dd>The app tells you, checks the file, installs it in one click. On Linux and macOS, one more click goes back.</dd></div>
+    </dl>
+  </section>
+
+  <section id="before">
+    <h2>Before you install</h2>
+    <ul class="plain">
+      <li>It is not lighter than Vesktop: the engine is still Chromium.</li><li>Modified clients break Discord's terms of service. The risk is yours.</li><li>The Windows and macOS builds are not signed, so your system will warn you the first time.</li><li>Sound in screen sharing without echo and the sandbox are about Linux. The other limits are <a href="https://github.com/PIWI10/dionysos-glass#known-limits">written down</a>.</li>
+    </ul>
+    <p class="again"><a class="cta" href="#install">Install Dionysos Glass</a></p>
+  </section>
+
+  <footer>
+    <p>Free software, <a href="https://github.com/PIWI10/dionysos-glass/blob/glass/LICENSE">GPL-3.0</a>, by <a href="https://github.com/PIWI10">PIWI10</a>, from the work of SpikeHD and the Dorion contributors. Unofficial client, not affiliated with Discord Inc. This page loads nothing from other sites and does not track you.</p>
+  </footer>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piwi10.github.io/dionysos-glass/{{path}}">
+<meta property="og:image" content="https://piwi10.github.io/dionysos-glass/site/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1540">
+<link rel="canonical" href="https://piwi10.github.io/dionysos-glass/{{path}}">
+<link rel="alternate" hreflang="en" href="https://piwi10.github.io/dionysos-glass/">
+<link rel="alternate" hreflang="fr" href="https://piwi10.github.io/dionysos-glass/fr/">
+<link rel="icon" href="{{root}}site/logo.svg" type="image/svg+xml">
+<link rel="preload" href="{{root}}site/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{root}}site/nuit.webp" as="image">
+<link rel="stylesheet" href="{{root}}site/page.css">
+<script src="{{root}}site/page.js" defer></script>
+</head>
+<body data-root="{{root}}" data-copied="{{copied}}" data-bad="{{bad}}">
+<a class="skip" href="#content">{{skip}}</a>
+<div class="wall" aria-hidden="true"></div>
+
+<header class="rail">
+  <a class="brand" href="#top"><img src="{{root}}site/logo.svg" width="44" height="44" alt=""><span>Dionysos <br>Glass</span></a>
+  <nav aria-label="{{nav_label}}">
+    <a href="#look">{{nav_look}}</a>
+    <a href="#sharing">{{nav_sharing}}</a>
+    <a href="#keys">{{nav_keys}}</a>
+    <a href="#trust">{{nav_trust}}</a>
+    <a href="#before">{{nav_before}}</a>
+  </nav>
+  <div class="rail-foot">
+    <a href="https://github.com/PIWI10/dionysos-glass">{{github}}</a>
+    <a href="{{other_href}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{other_name}}</a>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero" id="top">
+    <h1>{{h1}}</h1>
+    <p class="lead">{{lead}}</p>
+    <div class="install" id="install">
+      <div class="systems" role="tablist" aria-label="{{systems}}">
+        <button role="tab" id="t-linux" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash" data-note="{{note_linux}}">Linux</button>
+        <button role="tab" id="t-arch" aria-controls="cmd" data-cmd="yay -S dionysos-glass-bin" data-note="{{note_arch}}">Arch, Omarchy</button>
+        <button role="tab" id="t-deb" aria-controls="cmd" data-cmd="curl -fLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb &amp;&amp; sudo apt install ./dionysos-glass-amd64.deb" data-note="{{note_deb}}">Ubuntu, Debian, Mint</button>
+        <button role="tab" id="t-windows" aria-controls="cmd" data-cmd="irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex" data-note="{{note_windows}}">Windows</button>
+        <button role="tab" id="t-mac" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash" data-note="{{note_mac}}">macOS</button>
+      </div>
+      <div class="command" id="cmd" role="tabpanel" aria-labelledby="t-linux">
+        <code>curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash</code>
+        <button class="copy" type="button">{{copy}}</button>
+      </div>
+      <p class="note" aria-live="polite">{{note_linux}}</p>
+      <p class="note"><a href="https://github.com/PIWI10/dionysos-glass/releases/latest">{{download}}</a></p>
+    </div>
+  </section>
+
+  <div class="sheet">
+  <section id="look">
+    <h2>{{look_h}}</h2>
+    <p>{{look_p}}</p>
+    <div class="pictures" role="group" aria-label="{{pictures}}">
+      <button type="button" class="pic" data-pic="nuit" aria-pressed="true"><img src="{{root}}site/nuit-mini.webp" width="80" height="80" alt=""><span>{{pic_nuit}}</span></button>
+      <button type="button" class="pic" data-pic="vin" aria-pressed="false"><img src="{{root}}site/vin-mini.webp" width="80" height="80" alt=""><span>{{pic_vin}}</span></button>
+      <button type="button" class="pic" data-pic="verger" aria-pressed="false"><img src="{{root}}site/verger-mini.webp" width="80" height="80" alt=""><span>{{pic_verger}}</span></button>
+      <button type="button" class="pic own" id="own"><span>{{pic_own}}</span></button>
+      <input type="file" accept="image/*" id="file" hidden>
+    </div>
+    <p class="note" id="own-note" aria-live="polite">{{own_note}}</p>
+
+    <figure class="app">
+      <div class="window" aria-hidden="true">
+        <div class="col servers"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="col channels">
+          <b>{{m_server}}</b>
+          <span># {{m_c1}}</span><span class="on"># {{m_c2}}</span><span># {{m_c3}}</span>
+          <em>{{m_voice}}</em>
+          <span>{{m_v1}}</span>
+          <span class="who"><i style="--h:18"></i>Ariane</span><span class="who"><i style="--h:150"></i>Silène</span>
+        </div>
+        <div class="talk">
+          <p><i style="--h:18"></i><span><b>Ariane</b>{{m_1}}</span></p>
+          <p><i style="--h:150"></i><span><b>Silène</b>{{m_2}}</span></p>
+          <p><i style="--h:285"></i><span><b>Icare</b>{{m_3}}</span></p>
+          <div class="type"><span>{{m_type}}</span><u>{{m_send}}</u></div>
+        </div>
+      </div>
+      <figcaption>{{app_caption}}</figcaption>
+    </figure>
+  </section>
+
+  <section id="sharing">
+    <h2>{{share_h}}</h2>
+    <p>{{share_p}}</p>
+    <div class="routes">
+      <ul><li>{{r_game}}</li><li>{{r_music}}</li><li>{{r_video}}</li></ul>
+      <p class="to viewers">{{r_viewers}}</p>
+      <ul class="kept"><li>{{r_voices}}</li></ul>
+      <p class="to you">{{r_you}}</p>
+    </div>
+    <p>{{share_p2}}</p>
+  </section>
+
+  <section id="keys">
+    <h2>{{keys_h}}</h2>
+    <p>{{keys_p}}</p>
+    <pre><code>{{keys_code}}</code></pre>
+    <p>{{keys_p2}}</p>
+  </section>
+
+  <section id="trust">
+    <h2>{{trust_h}}</h2>
+    <p>{{trust_p}}</p>
+    <dl>
+      <div><dt>{{t1}}</dt><dd>{{t1d}}</dd></div>
+      <div><dt>{{t2}}</dt><dd>{{t2d}}</dd></div>
+      <div><dt>{{t3}}</dt><dd>{{t3d}}</dd></div>
+      <div><dt>{{t4}}</dt><dd>{{t4d}}</dd></div>
+    </dl>
+  </section>
+
+  <section id="before">
+    <h2>{{before_h}}</h2>
+    <ul class="plain">
+      <li>{{b1}}</li><li>{{b2}}</li><li>{{b3}}</li><li>{{b4}}</li>
+    </ul>
+    <p class="again"><a class="cta" href="#install">{{cta}}</a></p>
+  </section>
+
+  <footer>
+    <p>{{foot}}</p>
+  </footer>
+  </div>
+</main>
+</body>
+</html>

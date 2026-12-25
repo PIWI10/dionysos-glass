@@ -39,6 +39,8 @@
 <p align="center"><sub>The Dionysos Glass theme on the "sapphire" picture: frosted glass columns, sharp picture in the middle (names and avatars blurred).</sub></p>
 <!-- vitrine:fin -->
 
+> 🍇 [Presentation page](https://piwi10.github.io/dionysos-glass/): try the theme with your own picture, in your browser.
+>
 > 🇫🇷 [Version française](README.fr.md)
 
 A Discord client **in Rust** for Linux, Windows and macOS, with **your own Vencord** and a glass theme.
@@ -251,6 +253,7 @@ scripts/dionysos-build.sh       Shelter → plugins → Vencord → binary → C
 vencord/build.sh                pinned Vencord + userplugins → embedded (--install: your own build)
 vencord/userplugins/            your Vencord plugins; dionysosGlass: settings page, calls, detached windows
 packaging/                      .deb (make-deb.sh, AppArmor), AUR (PKGBUILD) and the Omarchy widget
+docs/, scripts/gen-site.py      presentation page (texts and template in scripts/site/)
 VERSION                         version compared with the latest release
 scripts/bump-pins.py            latest Vencord, Shelter and Chromium into pins.env
 themes/dionysos-glass.css       glass theme (source)

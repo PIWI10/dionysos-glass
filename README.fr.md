@@ -220,6 +220,7 @@ scripts/dionysos-build.sh       Shelter → plugins → Vencord → binaire → 
 vencord/build.sh                Vencord épinglé + userplugins → embarqué (--install : ton build)
 vencord/userplugins/            tes plugins Vencord ; dionysosGlass : page de réglages, appels, fenêtres détachées
 packaging/                      .deb (make-deb.sh, AppArmor), AUR (PKGBUILD) et widget Omarchy
+docs/, scripts/gen-site.py      page de présentation (textes et modèle dans scripts/site/)
 VERSION                         version comparée à la dernière publiée
 scripts/bump-pins.py            derniers Vencord, Shelter et Chromium dans pins.env
 themes/dionysos-glass.css       thème glass (source)
