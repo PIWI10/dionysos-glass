@@ -281,3 +281,10 @@ section[class*="title_"] {
 ::-webkit-scrollbar-track {
   background: transparent !important;
 }
+
+/* Pages de Vencord : ces onglets ont déjà leur trait, la pastille les coupait. */
+.vc-settings-tab-bar-item[aria-selected="true"],
+.vc-settings-tab-bar-item[aria-selected]:hover {
+  background: none !important;
+  box-shadow: none;
+}

@@ -5,13 +5,14 @@ import { Button } from "@components/Button";
 import { Card } from "@components/Card";
 import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
-import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
+import { openSettingsTabModal, SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
+import VencordThemesTab from "@components/settings/tabs/themes";
 import { React, useEffect, useRef, useState } from "@webpack/common";
 
 import { refreshPopouts } from "./popouts";
 
 const FR = {
-    off: "Le thème Dionysos Glass est désactivé dans les réglages de Dorion (Thèmes) : ces réglages n'auront aucun effet visible.",
+    off: "Le thème Dionysos Glass est désactivé dans les réglages de Dorion (Fichiers CSS) : ces réglages n'auront aucun effet visible.",
     picture: "Image de fond",
     pictureHelp: "Elle reste nette au centre et devient du verre dépoli derrière les colonnes.",
     choose: "Choisir une image",
@@ -25,6 +26,7 @@ const FR = {
     saveTheme: "Enregistrer ce thème",
     deleteTheme: "Supprimer",
     lastLook: "Dernier réglage",
+    community: "Thèmes de la communauté",
     look: "Transparence et flou",
     shade: "Voile sur l'image",
     tint: "Teinte des colonnes",
@@ -52,7 +54,7 @@ const FR = {
 };
 
 const EN: typeof FR = {
-    off: "The Dionysos Glass theme is turned off in Dorion's settings (Themes): nothing here will be visible.",
+    off: "The Dionysos Glass theme is turned off in Dorion's settings (CSS files): nothing here will be visible.",
     picture: "Background picture",
     pictureHelp: "It stays sharp in the middle and turns into frosted glass behind the columns.",
     choose: "Choose a picture",
@@ -66,6 +68,7 @@ const EN: typeof FR = {
     saveTheme: "Save this theme",
     deleteTheme: "Delete",
     lastLook: "Last look",
+    community: "Community themes",
     look: "Transparency and blur",
     shade: "Veil over the picture",
     tint: "Column tint",
@@ -141,6 +144,13 @@ export function show(css: string) {
     // En dernier : Dorion pose son propre exemplaire du thème à la fin de <body>.
     document.body.append(el);
     refreshPopouts();
+}
+
+/** Page « Themes » de Vencord, dans une fenêtre. */
+function openCommunityThemes(title: string) {
+    const Tab = () => <VencordThemesTab />;
+    Tab.displayName = title;
+    openSettingsTabModal(Tab);
 }
 
 /** Thèmes enregistrés : une vignette par thème, un clic pour l'appliquer. */
@@ -397,6 +407,7 @@ function GlassTab() {
 
                 <div className="dg-row">
                     <Button variant="secondary" onClick={() => change(DEFAULTS)}>{t.reset}</Button>
+                    <Button variant="secondary" onClick={() => openCommunityThemes(t.community)}>{t.community}</Button>
                 </div>
 
                 <Themes key={themesKey} t={t} onUse={useSaved} onError={e => setError(`${t.failed} ${e}`)} />
